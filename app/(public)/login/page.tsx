@@ -21,7 +21,7 @@ export default function LoginPage() {
             Build, submit, and track your AI learning work.
           </h2>
           <p className="mt-5 text-base leading-7 text-text-secondary sm:text-lg">
-            Access coursework, class links, submissions, progress, and resources from one focused student portal.
+            Access coursework, class links, submissions, and progress from one focused student portal.
           </p>
           <div className="mt-8 grid gap-3 text-left text-sm text-text-secondary sm:grid-cols-3">
             <div className="rounded-lg border border-white/10 bg-white/[0.035] p-4">

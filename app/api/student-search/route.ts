@@ -57,14 +57,6 @@ export async function GET() {
       ],
       priority: homework.status === "pending" ? 10 : 3,
     })),
-    ...data.resources.map((resource) => ({
-      title: resource.title,
-      eyebrow: resource.type,
-      description: `${resource.sessionName} resource`,
-      href: "/resources",
-      keywords: ["resource", resource.type, resource.moduleId, resource.title],
-      priority: 2,
-    })),
     {
       title: "My Class",
       eyebrow: "Live class",

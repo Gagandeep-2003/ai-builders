@@ -6,7 +6,6 @@ import {
   demoFeedback,
   demoHomework,
   demoPasswordChangeRequests,
-  demoResources,
   demoStudent,
   modules,
   sessions,
@@ -29,11 +28,9 @@ import {
   type PasswordChangeRequest,
   type PasswordRequestStatus,
   type RescheduleRequestStatus,
-  type ResourceItem,
   type ReferralSubmission,
   type ReferralStatus,
   type AttendanceStatus,
-  type ResourceType,
   type SubmissionStatus,
   type StudentProfile,
   type StudentCourseEnrollment,
@@ -44,7 +41,6 @@ import {
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { getAuthIdentity } from "@/lib/auth";
-import { filterUnlockedResources } from "@/lib/content-access";
 import { badgeCatalog } from "@/lib/achievements";
 import { getCourseworkDetail } from "@/lib/coursework-details";
 import { normalizeMeetLink } from "@/lib/meet-links";
@@ -85,7 +81,6 @@ export type DashboardData = {
   modules: CourseModule[];
   sessions: CurriculumSession[];
   homework: HomeworkItem[];
-  resources: ResourceItem[];
   announcements: Announcement[];
   attendance: AttendanceItem[];
   classOccurrences: StudentClassOccurrence[];
@@ -104,7 +99,6 @@ export type AdminData = {
   modules: CourseModule[];
   sessions: CourseSession[];
   homework: HomeworkItem[];
-  resources: ResourceItem[];
   announcements: Announcement[];
   attendance: AttendanceItem[];
   feedback: FeedbackItem[];
@@ -240,7 +234,6 @@ function fallbackDashboardData(): DashboardData {
   return {
     ...context,
     homework: demoHomework,
-    resources: filterUnlockedResources(demoResources, context.sessions),
     announcements: demoAnnouncements,
     attendance: demoAttendance,
     classOccurrences: [],
@@ -257,7 +250,6 @@ function fallbackAdminData(): AdminData {
     modules,
     sessions,
     homework: demoHomework,
-    resources: demoResources,
     announcements: demoAnnouncements,
     attendance: demoAttendance,
     feedback: demoFeedback,
@@ -737,21 +729,6 @@ async function getSubmissionEvidenceRows(supabase: Awaited<ReturnType<typeof cre
     .select("homework_id, student_id, screen_image, camera_image, captured_at");
 
   return legacy.data ?? [];
-}
-
-function mapResource(row: DbRow): ResourceItem {
-  const session = relation(row, "sessions");
-
-  return {
-    id: text(row, "id"),
-    moduleId: text(row, "module_id"),
-    sessionId: text(row, "session_id"),
-    title: text(row, "title"),
-    type: text(row, "type", "link") as ResourceType,
-    url: text(row, "url"),
-    createdAt: text(row, "created_at"),
-    sessionName: session ? text(session, "title", "Session") : "Session",
-  };
 }
 
 function mapAnnouncement(row: DbRow): Announcement {
@@ -1355,7 +1332,6 @@ function emptyStudentData(context: StudentContextData): DashboardData {
   return {
     ...context,
     homework: [],
-    resources: [],
     announcements: [],
     attendance: [],
     feedback: [],
@@ -1410,11 +1386,10 @@ async function getStudentDashboardDataImpl(): Promise<DashboardData> {
   if (!isSupabaseConfigured()) return fallbackDashboardData();
   const supabase = await createServerSupabaseClient();
   if (!supabase) return fallbackDashboardData();
-  const { student: effectiveStudent, batch: effectiveBatch, sessions: curriculumSessions } = context;
+  const { student: effectiveStudent, batch: effectiveBatch } = context;
 
   const [
     { data: homeworkRows },
-    { data: resourceRows },
     { data: announcementRows },
     { data: attendanceRows },
     { data: feedbackRows },
@@ -1427,10 +1402,6 @@ async function getStudentDashboardDataImpl(): Promise<DashboardData> {
         .select(homeworkSelect)
         .or(`batch_id.eq.${effectiveBatch.id},assigned_student_id.eq.${effectiveStudent.id},and(batch_id.is.null,assigned_student_id.is.null)`)
         .order("due_date", { ascending: true }),
-      supabase
-        .from("resources")
-        .select("id, module_id, session_id, title, type, url, created_at, sessions(title)")
-        .order("created_at", { ascending: false }),
       supabase
         .from("announcements")
         .select("id, batch_id, message, created_at")
@@ -1462,7 +1433,6 @@ async function getStudentDashboardDataImpl(): Promise<DashboardData> {
   );
   const levelTwoHomework = await getLevelTwoHomeworkForContext(context, supabase);
   const homework = [...levelOneHomework, ...levelTwoHomework];
-  const resources = filterUnlockedResources(resourceRows?.map((row) => mapResource(row)) ?? demoResources, curriculumSessions);
   const feedback = feedbackRows?.map((row) => mapFeedback(row)) ?? demoFeedback;
   const legacyAttendance = [
     ...(attendanceRows?.map((row) => mapAttendance(row)) ?? demoAttendance),
@@ -1475,7 +1445,6 @@ async function getStudentDashboardDataImpl(): Promise<DashboardData> {
   return {
     ...context,
     homework,
-    resources,
     announcements: announcementRows?.map((row) => mapAnnouncement(row)) ?? demoAnnouncements,
     attendance,
     feedback,
@@ -1534,33 +1503,6 @@ async function getStudentHomeworkDetailDataImpl(homeworkId: string): Promise<Stu
 export const getStudentHomeworkDetailData = cache((homeworkId: string) =>
   measureServer("student.homework-detail", () => getStudentHomeworkDetailDataImpl(homeworkId)),
 );
-
-async function getStudentResourcesDataImpl() {
-  const context = await getStudentContextData();
-  const data = emptyStudentData(context);
-  const levelOneSessions = context.curricula.find((curriculum) => curriculum.level === 1)?.sessions
-    ?? context.sessions;
-  const supabase = await createServerSupabaseClient();
-  if (!supabase) {
-    return {
-      ...data,
-      resources: filterUnlockedResources(demoResources, levelOneSessions),
-    };
-  }
-  const { data: rows } = await supabase
-    .from("resources")
-    .select("id, module_id, session_id, title, type, url, created_at, sessions(title)")
-    .order("created_at", { ascending: false });
-  return {
-    ...data,
-    resources: filterUnlockedResources(
-      rows?.map((row) => mapResource(row)) ?? demoResources,
-      levelOneSessions,
-    ),
-  };
-}
-
-export const getStudentResourcesData = cache(() => measureServer("student.resources", getStudentResourcesDataImpl));
 
 async function getStudentClassDataImpl() {
   const context = await getStudentContextData();
@@ -2086,7 +2028,6 @@ async function getAdminDataImpl(): Promise<AdminData> {
     { data: moduleRows },
     { data: sessionRows },
     { data: homeworkRows },
-    { data: resourceRows },
     { data: announcementRows },
     { data: attendanceRows },
     { data: feedbackRows },
@@ -2118,10 +2059,6 @@ async function getAdminDataImpl(): Promise<AdminData> {
     supabase
       .from("homework")
       .select(homeworkSelect)
-      .order("created_at", { ascending: false }),
-    supabase
-      .from("resources")
-      .select("id, module_id, session_id, title, type, url, created_at, sessions(title)")
       .order("created_at", { ascending: false }),
     supabase
       .from("announcements")
@@ -2188,7 +2125,6 @@ async function getAdminDataImpl(): Promise<AdminData> {
             : mapped.status,
         };
       }).filter((item) => !legacySessionIds || legacySessionIds.has(item.sessionId)) ?? demoHomework,
-    resources: resourceRows?.map((row) => mapResource(row)) ?? demoResources,
     announcements: announcementRows?.map((row) => mapAnnouncement(row)) ?? demoAnnouncements,
     attendance: occurrenceResult.available
       ? occurrenceAttendanceItems(occurrenceResult.rows)

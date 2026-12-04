@@ -9,7 +9,6 @@ const links: NavLink[] = [
   { href: "/admin/slots", label: "Slots", icon: "slots" },
   { href: "/admin/progress", label: "Progress", icon: "chart" },
   { href: "/admin/homework", label: "Homework", icon: "homework", priority: true },
-  { href: "/admin/resources", label: "Resources", icon: "files" },
   { href: "/admin/attendance", label: "Attendance", icon: "attendance", priority: true },
   { href: "/admin/feedback", label: "Feedback", icon: "message" },
   { href: "/admin/referrals", label: "Referrals", icon: "referrals" },

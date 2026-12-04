@@ -13,7 +13,6 @@ export default function robots(): MetadataRoute.Robots {
         "/journey",
         "/curriculum",
         "/homework",
-        "/resources",
         "/class",
         "/progress",
         "/league",

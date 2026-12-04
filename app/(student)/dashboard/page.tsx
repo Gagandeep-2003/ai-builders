@@ -1,5 +1,4 @@
 import {
-  FolderOpen,
   Gift,
   Trophy,
   Video,
@@ -154,15 +153,12 @@ export default async function DashboardPage() {
         </Link>
       ) : null}
 
-      <Stagger className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <Stagger className="grid gap-4 sm:grid-cols-3">
         <FadeIn>
           <StatCard icon="book" label={`Level ${data.activeCourseLevel} Sessions Completed`} value={completed} />
         </FadeIn>
         <FadeIn>
           <StatCard icon="clipboard" label="Homework Pending" value={pendingHomework.length} />
-        </FadeIn>
-        <FadeIn>
-          <StatCard icon="folder" label="Resources Available" value={data.resources.length} />
         </FadeIn>
         <FadeIn>
           <StatCard
@@ -257,11 +253,10 @@ export default async function DashboardPage() {
           </div>
         </section>
 
-        <section className="grid gap-4 sm:grid-cols-3 xl:grid-cols-1">
+        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
           {[
             ["Join Class", "/class", Video],
             ["View Curriculum", `/curriculum?level=${data.activeCourseLevel}`, BookOpenCheck],
-            ["My Resources", `/resources?level=${data.activeCourseLevel}`, FolderOpen],
           ].map(([label, href, Icon]) => (
             <Link
               key={String(label)}

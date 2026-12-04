@@ -7,7 +7,6 @@ const links: NavLink[] = [
   { href: "/journey", label: "Journey", icon: "journey" },
   { href: "/curriculum", label: "Curriculum", icon: "book" },
   { href: "/homework", label: "Homework", icon: "check", priority: true },
-  { href: "/resources", label: "Resources", icon: "folder", priority: true },
   { href: "/class", label: "My Class", icon: "calendar", priority: true },
   { href: "/chat", label: "Mentor Chat", icon: "message", priority: true },
   { href: "/progress", label: "Progress", icon: "chart" },

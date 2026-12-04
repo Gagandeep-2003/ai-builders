@@ -73,14 +73,6 @@ const PAGE_NAV_ITEMS: StudentSearchItem[] = [
     keywords: ["homework", "tasks", "assignments", "challenges", "work"],
     priority: 2,
   },
-  {
-    title: "Resources",
-    eyebrow: "Navigate",
-    description: "Session decks, links, videos, and notes shared by your mentor.",
-    href: "/resources",
-    keywords: ["resources", "library", "decks", "links", "materials"],
-    priority: 2,
-  },
 ];
 
 function normalize(value: string) {
@@ -90,14 +82,12 @@ function normalize(value: string) {
 const SEARCH_ALIASES: Record<string, string[]> = {
   assignment: ["homework", "task", "challenge"],
   assignments: ["homework", "tasks", "challenges"],
-  deck: ["resource", "presentation", "slides", "canva"],
   lesson: ["session", "curriculum", "module"],
   lessons: ["sessions", "curriculum", "modules"],
   meeting: ["class", "meet", "schedule"],
   score: ["progress", "completed", "submitted"],
   submission: ["homework", "submitted", "evidence"],
   teacher: ["class", "mentor", "schedule"],
-  video: ["resource", "session", "canva"],
 };
 
 function expandSearchTerms(query: string) {
@@ -343,7 +333,7 @@ const HELP_ITEMS = [
   },
   {
     title: "Find live class info",
-    description: "Try: next class, makeup class, schedule, resources, profile.",
+    description: "Try: next class, makeup class, schedule, profile.",
   },
   {
     title: "Control appearance",
@@ -745,7 +735,7 @@ export function StudentStrandsSearch({
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
                     onKeyDown={handleInputKeyDown}
-                    placeholder="Search lessons, homework, tools, resources, progress..."
+                    placeholder="Search lessons, homework, tools, progress..."
                     aria-label="Search the portal"
                     className="w-full rounded-2xl border border-accent/25 bg-bg-base/84 py-5 pl-14 pr-16 font-heading text-xl font-bold text-text-primary outline-none shadow-[0_0_60px_rgba(110,231,183,0.11)] transition focus:border-accent/70"
                   />
@@ -815,7 +805,7 @@ export function StudentStrandsSearch({
                           <Command className="h-4 w-4 text-accent" />
                         </span>
                         <span className="mt-2 block text-sm leading-6 text-text-secondary">
-                          See examples for finding sessions, homework, tools, classes, and resources.
+                          See examples for finding sessions, homework, tools, and classes.
                         </span>
                       </button>
                       <button
@@ -850,7 +840,7 @@ export function StudentStrandsSearch({
                       <span className="font-mono text-[0.62rem] uppercase tracking-[0.16em] text-text-muted">
                         Try
                       </span>
-                      {["continue homework", "my next class", "module 2 resources", "submitted work", "timer"].map((suggestion) => (
+                      {["continue homework", "my next class", "module 2", "submitted work", "timer"].map((suggestion) => (
                         <button
                           key={suggestion}
                           onClick={() => setQuery(suggestion)}
@@ -1036,7 +1026,7 @@ export function StudentStrandsSearch({
                       Try searching for a session name, tool, homework title, resource, class, progress, or module number.
                     </p>
                     <div className="mt-4 flex flex-wrap gap-2">
-                      {["ChatGPT", "home task", "Module 2", "resources", "progress"].map((suggestion) => (
+                      {["ChatGPT", "home task", "Module 2", "progress"].map((suggestion) => (
                         <button
                           key={suggestion}
                           onClick={() => setQuery(suggestion)}

@@ -97,13 +97,6 @@ function adminActions(summary: AdminPortalSummary): AdminCommandAction[] {
       keywords: ["slots", "availability", "booking", "calendar"],
     },
     {
-      title: "Add resources",
-      description: "Manage student resources, decks, embedded material, and module links.",
-      href: "/admin/resources",
-      tone: "accent",
-      keywords: ["resources", "canva", "module", "deck"],
-    },
-    {
       title: "Review referrals",
       description: "Follow student introductions, enrolment progress, and rewards.",
       href: "/admin/referrals",

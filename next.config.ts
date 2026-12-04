@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      { source: "/resources/:path*", destination: "/dashboard", permanent: false },
+      { source: "/admin/resources/:path*", destination: "/admin", permanent: false },
+    ];
+  },
   experimental: {
     staleTimes: {
       dynamic: 30,
