@@ -3,7 +3,6 @@ import {
   Activity,
   CalendarClock,
   ClipboardCheck,
-  FilePlus2,
   PlusCircle,
   UserRound,
 } from "lucide-react";
@@ -145,7 +144,7 @@ export default async function AdminDashboardPage() {
     <AnimatedPage>
       <PageHeader
         title="Admin Dashboard"
-        subtitle="Manage students, batches, assignments, resources, attendance, feedback, and announcements."
+        subtitle="Manage students, batches, assignments, attendance, feedback, and announcements."
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -254,12 +253,11 @@ export default async function AdminDashboardPage() {
 
       <section>
         <h2 className="font-heading text-2xl font-bold">Shortcuts</h2>
-        <div className="mt-5 grid gap-4 md:grid-cols-4">
+        <div className="mt-5 grid gap-4 md:grid-cols-3">
           {[
             ["Add Student", "/admin/students", PlusCircle],
             ["Assign Homework", "/admin/homework", ClipboardCheck],
             ["Edit Student Schedule", "/admin/students", CalendarClock],
-            ["Add Resource", "/admin/resources", FilePlus2],
           ].map(([label, href, Icon]) => (
             <Link key={String(label)} href={String(href)} className="premium-card premium-card-hover rounded-xl p-5">
               <Icon className="h-6 w-6 text-accent" />

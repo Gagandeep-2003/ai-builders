@@ -14,7 +14,6 @@ import {
   Compass,
   Files,
   FolderOpen,
-  Gift,
   Home,
   LayoutDashboard,
   LoaderCircle,
@@ -23,7 +22,6 @@ import {
   Menu,
   MessageCircle,
   MessageSquareText,
-  Trophy,
   UserRound,
   UsersRound,
   X,
@@ -37,7 +35,6 @@ import {
   beginPortalNavigation,
   completePortalNavigation,
 } from "@/lib/client-performance";
-import { playLeagueEntrySound } from "@/lib/league-audio";
 import { cn } from "@/lib/utils";
 
 const navIcons = {
@@ -57,8 +54,6 @@ const navIcons = {
   homework: BookOpenCheck,
   journey: Compass,
   slots: Clock3,
-  league: Trophy,
-  referrals: Gift,
 };
 
 export type NavIconName = keyof typeof navIcons;
@@ -132,7 +127,6 @@ export function SidebarNav({
           const active =
             pathname === link.href ||
             (link.href !== "/admin" && pathname.startsWith(`${link.href}/`));
-          const isReferralLink = link.href === "/referrals";
           const Icon = navIcons[link.icon];
           const serverBadge = badges[link.href];
           const isChatLink = link.href === "/chat" || link.href === "/admin/chat";
@@ -162,9 +156,6 @@ export function SidebarNav({
               onFocus={() => router.prefetch(link.href)}
               onTouchStart={() => router.prefetch(link.href)}
               onClick={() => {
-                if (link.href === "/league" && pathname !== "/league") {
-                  playLeagueEntrySound();
-                }
                 if (!active) beginPortalNavigation(link.href);
                 setNavigatingTo(link.href);
                 setOpen(false);
@@ -173,56 +164,13 @@ export function SidebarNav({
                 "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-text-secondary transition",
                 "hover:bg-white/[0.04] hover:text-text-primary",
                 active &&
-                  !isReferralLink &&
                   "bg-accent/10 text-accent shadow-[inset_3px_0_0_rgba(110,231,183,0.85)]",
                 hasUnreadChat && "sidebar-unread-chat",
-                isReferralLink && "referral-gold-nav-link",
-                isReferralLink && active && "referral-gold-nav-link-active",
               )}
             >
-              {isReferralLink ? (
-                <span
-                  className="referral-invitation-medallion"
-                  aria-hidden="true"
-                >
-                  <Icon className="referral-invitation-icon h-3.5 w-3.5" />
-                </span>
-              ) : (
-                <Icon className="h-4 w-4" />
-              )}
-              <span
-                className={cn(
-                  "min-w-0 flex-1 truncate",
-                  isReferralLink && "referral-invitation-label",
-                )}
-              >
-                {link.label}
-              </span>
-              {isReferralLink ? (
-                <span
-                  className="referral-invitation-trailing"
-                  aria-live="polite"
-                >
-                  {isLinkPending ? (
-                    <>
-                      <LoaderCircle
-                        className="referral-invitation-spinner h-3.5 w-3.5 animate-spin"
-                        aria-hidden="true"
-                      />
-                      <span className="sr-only">
-                        Opening referral rewards
-                      </span>
-                    </>
-                  ) : (
-                    <span
-                      className="referral-invitation-seal"
-                      aria-hidden="true"
-                    >
-                      $100
-                    </span>
-                  )}
-                </span>
-              ) : isLinkPending ? (
+              <Icon className="h-4 w-4" />
+              <span className="min-w-0 flex-1 truncate">{link.label}</span>
+              {isLinkPending ? (
                 <LoaderCircle className="h-3.5 w-3.5 animate-spin text-accent" />
               ) : null}
               {badge && badge.count > 0 ? (
@@ -244,7 +192,6 @@ export function SidebarNav({
       <div className="mt-auto space-y-3 pt-6">
         <button
           type="button"
-          data-cursor-tour="quick-chat"
           onClick={() => {
             window.dispatchEvent(new Event("portal:open-quick-chat"));
             setOpen(false);

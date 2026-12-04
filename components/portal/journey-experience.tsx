@@ -9,7 +9,6 @@ import {
   useState,
   type ChangeEvent,
   type CSSProperties,
-  type PointerEvent,
   type ReactNode,
 } from "react";
 import { motion } from "framer-motion";
@@ -94,7 +93,6 @@ const gridScanFragmentShader = `
 precision highp float;
 uniform vec3 iResolution;
 uniform float iTime;
-uniform vec2 uSkew;
 uniform float uLineThickness;
 uniform vec3 uLinesColor;
 uniform vec3 uScanColor;
@@ -116,9 +114,6 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
   vec3 ro = vec3(0.0);
   vec3 rd = normalize(vec3(p, 2.0));
 
-  vec2 skew = clamp(uSkew, vec2(-0.7), vec2(0.7));
-  rd.xy += skew * rd.z;
-
   float minT = 1e20;
   vec2 gridUV = vec2(0.0);
   float gridScale = max(1e-5, uGridScale);
@@ -130,9 +125,6 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float den = isY * rd.y + (1.0 - isY) * rd.x;
     float t = num / den;
     vec3 h = ro + rd * t;
-    float depthBoost = smoothstep(0.0, 3.0, h.z);
-    h.xy += skew * 0.15 * depthBoost;
-
     bool use = t > 0.0 && t < minT;
     gridUV = use ? mix(h.zy, h.xz, isY) / gridScale : gridUV;
     minT = use ? t : minT;
@@ -290,7 +282,6 @@ function GridScanBackground() {
         uniforms: {
           iResolution: { value: new THREE.Vector3(el.clientWidth, el.clientHeight, renderer.getPixelRatio()) },
           iTime: { value: 0 },
-          uSkew: { value: new THREE.Vector2(0, 0) },
           uLineThickness: { value: 1 },
           uLinesColor: { value: new THREE.Color("#1f403c").convertSRGBToLinear() },
           uScanColor: { value: new THREE.Color("#6ee7b7").convertSRGBToLinear() },
@@ -305,16 +296,7 @@ function GridScanBackground() {
       const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
       scene.add(quad);
 
-      const target = new THREE.Vector2(0, 0);
-      const current = new THREE.Vector2(0, 0);
       let raf = 0;
-
-      const handlePointerMove = (event: globalThis.PointerEvent | MouseEvent) => {
-        const rect = el.getBoundingClientRect();
-        const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-        const ny = -(((event.clientY - rect.top) / rect.height) * 2 - 1);
-        target.set(THREE.MathUtils.clamp(nx, -1, 1), THREE.MathUtils.clamp(ny, -1, 1));
-      };
 
       const resize = () => {
         renderer.setSize(el.clientWidth, el.clientHeight);
@@ -323,11 +305,8 @@ function GridScanBackground() {
 
       const resizeObserver = new ResizeObserver(resize);
       resizeObserver.observe(el);
-      window.addEventListener("pointermove", handlePointerMove);
 
       const tick = () => {
-        current.lerp(target, 0.045);
-        material.uniforms.uSkew.value.set(current.x * 0.15, -current.y * 0.22);
         material.uniforms.iTime.value = performance.now() / 1000;
         renderer.render(scene, camera);
         raf = requestAnimationFrame(tick);
@@ -337,7 +316,6 @@ function GridScanBackground() {
       cleanup = () => {
         cancelAnimationFrame(raf);
         resizeObserver.disconnect();
-        window.removeEventListener("pointermove", handlePointerMove);
         quad.geometry.dispose();
         material.dispose();
         renderer.dispose();
@@ -356,7 +334,6 @@ function GridScanBackground() {
 }
 
 function JourneyProfileCard({ student }: { student: StudentProfile }) {
-  const shellRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const storageKeys = useMemo(
     () => ({
@@ -465,49 +442,9 @@ function JourneyProfileCard({ student }: { student: StudentProfile }) {
     }
   }, [storageKeys]);
 
-  const setPointerVars = useCallback((clientX: number, clientY: number) => {
-    const shell = shellRef.current;
-    if (!shell) return;
-
-    const rect = shell.getBoundingClientRect();
-    const x = Math.min(Math.max(clientX - rect.left, 0), rect.width);
-    const y = Math.min(Math.max(clientY - rect.top, 0), rect.height);
-    const percentX = (x / rect.width) * 100;
-    const percentY = (y / rect.height) * 100;
-    const rotateX = ((percentY - 50) / -7).toFixed(2);
-    const rotateY = ((percentX - 50) / 7).toFixed(2);
-
-    shell.style.setProperty("--profile-x", `${percentX}%`);
-    shell.style.setProperty("--profile-y", `${percentY}%`);
-    shell.style.setProperty("--profile-rotate-x", `${rotateX}deg`);
-    shell.style.setProperty("--profile-rotate-y", `${rotateY}deg`);
-  }, []);
-
-  const handlePointerMove = useCallback(
-    (event: PointerEvent<HTMLDivElement>) => {
-      setPointerVars(event.clientX, event.clientY);
-    },
-    [setPointerVars],
-  );
-
-  const handlePointerLeave = useCallback(() => {
-    const shell = shellRef.current;
-    if (!shell) return;
-
-    shell.style.setProperty("--profile-x", "50%");
-    shell.style.setProperty("--profile-y", "38%");
-    shell.style.setProperty("--profile-rotate-x", "0deg");
-    shell.style.setProperty("--profile-rotate-y", "0deg");
-  }, []);
-
   return (
     <ElectricBorder color="#7df9ff" speed={1.15} chaos={0.08} borderRadius={24}>
-      <div
-        ref={shellRef}
-        className="journey-profile-shell"
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
-      >
+      <div className="journey-profile-shell">
         <section className="journey-profile-card">
           <div className="journey-profile-shine" />
           <div className="journey-profile-pattern" />

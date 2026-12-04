@@ -400,7 +400,7 @@ export function HomeworkDocumentViewer({
               jets={4}
               thrusters
               trigger="click"
-              carryCursor
+              carryCursor={false}
               smoke={3}
               turbulence={1.5}
               wobble={0.8}

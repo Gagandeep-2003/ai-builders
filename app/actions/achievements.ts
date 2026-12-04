@@ -50,5 +50,5 @@ export async function acknowledgeBadgeAction(awardId: string) {
 }
 
 function revalidateAchievementPaths() {
-  for (const path of ["/dashboard", "/progress", "/journey", "/league"]) revalidatePath(path);
+  for (const path of ["/dashboard", "/progress", "/journey"]) revalidatePath(path);
 }

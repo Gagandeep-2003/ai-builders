@@ -2,7 +2,6 @@ import type {
   CourseSession,
   CourseSessionStatus,
   HomeworkItem,
-  ResourceItem,
 } from "@/lib/course-data";
 
 export type SessionAccessBoundary = {
@@ -63,25 +62,4 @@ export function filterUnlockedHomework(
     getUnlockedSessions(sessions, boundary).map((session) => session.id),
   );
   return homework.filter((item) => unlockedSessionIds.has(item.sessionId));
-}
-
-export function filterUnlockedResources(
-  resources: ResourceItem[],
-  sessions: StatusSession[],
-  boundary = getSessionAccessBoundary(sessions),
-) {
-  const sessionById = new Map(sessions.map((session) => [session.id, session]));
-  const firstSessionByModule = new Map<string, StatusSession>();
-
-  for (const session of [...sessions].sort((a, b) => a.globalNumber - b.globalNumber)) {
-    if (!firstSessionByModule.has(session.moduleId)) {
-      firstSessionByModule.set(session.moduleId, session);
-    }
-  }
-
-  return resources.filter((item) => {
-    const session = sessionById.get(item.sessionId);
-    if (session) return isSessionUnlocked(session, boundary);
-    return isSessionUnlocked(firstSessionByModule.get(item.moduleId), boundary);
-  });
 }

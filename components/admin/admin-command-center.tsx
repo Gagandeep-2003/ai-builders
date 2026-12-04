@@ -148,7 +148,7 @@ export function AdminCommandCenter({ data }: { data: AdminCommandCenterData }) {
                   ref={inputRef}
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Search students, classes, requests, homework, resources..."
+                  placeholder="Search students, classes, requests, homework..."
                   className="w-full rounded-2xl border border-accent/25 bg-bg-base/78 py-4 pl-12 pr-4 font-heading text-lg font-bold outline-none transition focus:border-accent/70"
                 />
               </label>

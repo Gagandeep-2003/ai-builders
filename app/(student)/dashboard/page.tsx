@@ -1,7 +1,4 @@
 import {
-  FolderOpen,
-  Gift,
-  Trophy,
   Video,
   BookOpenCheck,
   Clock3,
@@ -17,7 +14,6 @@ import { AchievementStrip } from "@/components/portal/achievement-strip";
 import { BatchPauseNotice } from "@/components/portal/batch-pause-notice";
 import { ChatDashboardBanner } from "@/components/chat/chat-dashboard-banner";
 import { ExtraSessionsNotice } from "@/components/portal/extra-sessions-notice";
-import { LevelTwoDiscovery } from "@/components/portal/level-two-discovery";
 import { StatCard } from "@/components/ui/stat-card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
@@ -31,7 +27,6 @@ import {
 } from "@/lib/class-events";
 import { getStudentAchievementData, getStudentDashboardData } from "@/lib/data";
 import { calculateBadgeProgress } from "@/lib/achievements";
-import { calculateLeagueScore } from "@/lib/league";
 import { formatDate } from "@/lib/utils";
 import { formatSessionTime, getNextSession } from "@/lib/time";
 
@@ -79,11 +74,6 @@ export default async function DashboardPage() {
   const moduleCompleted = data.sessions.filter(
     (session) => session.moduleId === currentModule.id && session.status === "completed",
   ).length;
-  const leagueScore = calculateLeagueScore({
-    homework: data.homework,
-    attendance: data.attendance,
-    sessions: cumulativeSessions,
-  });
   const badgeProgress = calculateBadgeProgress({
     definitions: achievements.definitions,
     awards: achievements.awards,
@@ -100,10 +90,6 @@ export default async function DashboardPage() {
         title={`${getGreeting(now, data.student.timeZone)}, ${firstName} 👋`}
         subtitle={`Today is ${formatDate(new Date(), { weekday: "long" })}. Your next class is ${nextClassEvent?.kind === "makeup" ? "a make-up class" : nextClassEvent?.kind === "rescheduled" ? "a rescheduled class" : nextSession.title} at ${nextClassEvent ? formatClassEventTime(nextClassEvent, data.student.timeZone) : formatSessionTime(nextSession, data.batch, data.student.timeZone)}.`}
       />
-
-      {data.activeCourseLevel === 1 ? (
-        <LevelTwoDiscovery studentId={data.student.id} firstName={firstName} />
-      ) : null}
 
       {showExtraSessionsNotice ? <ExtraSessionsNotice studentId={data.student.id} /> : null}
 
@@ -154,15 +140,12 @@ export default async function DashboardPage() {
         </Link>
       ) : null}
 
-      <Stagger className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <Stagger className="grid gap-4 sm:grid-cols-3">
         <FadeIn>
           <StatCard icon="book" label={`Level ${data.activeCourseLevel} Sessions Completed`} value={completed} />
         </FadeIn>
         <FadeIn>
           <StatCard icon="clipboard" label="Homework Pending" value={pendingHomework.length} />
-        </FadeIn>
-        <FadeIn>
-          <StatCard icon="folder" label="Resources Available" value={data.resources.length} />
         </FadeIn>
         <FadeIn>
           <StatCard
@@ -174,47 +157,6 @@ export default async function DashboardPage() {
       </Stagger>
 
       <AchievementStrip awards={achievements.awards} progress={badgeProgress} title="Latest achievements" />
-
-      <section className="grid gap-4 lg:grid-cols-2">
-        <Link
-          href="/league"
-          className="group relative overflow-hidden rounded-xl border border-accent/25 bg-bg-card p-6 transition hover:-translate-y-0.5 hover:border-accent/50"
-        >
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_90%_0%,rgba(110,231,183,0.17),transparent_40%)]" />
-          <div className="relative flex items-start justify-between gap-4">
-            <div>
-              <p className="font-mono text-xs uppercase text-accent">AI Builders League</p>
-              <h2 className="mt-2 font-heading text-2xl font-bold">{leagueScore.points} momentum points</h2>
-              <p className="mt-2 text-sm leading-6 text-text-secondary">
-                {leagueScore.currentStreak
-                  ? `${leagueScore.currentStreak}-class streak active. See what moves you up next.`
-                  : "Start your class streak and begin moving through the AI Builders League."}
-              </p>
-            </div>
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-accent/25 bg-accent/10 text-accent transition group-hover:scale-105">
-              <Trophy className="h-5 w-5" />
-            </span>
-          </div>
-        </Link>
-        <Link
-          href="/referrals"
-          className="group relative overflow-hidden rounded-xl border border-amber-300/20 bg-bg-card p-6 transition hover:-translate-y-0.5 hover:border-amber-300/40"
-        >
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_90%_0%,rgba(251,191,36,0.13),transparent_40%)]" />
-          <div className="relative flex items-start justify-between gap-4">
-            <div>
-              <p className="font-mono text-xs uppercase text-amber-200">Learn together reward</p>
-              <h2 className="mt-2 font-heading text-2xl font-bold">4 bonus sessions for you</h2>
-              <p className="mt-2 text-sm leading-6 text-text-secondary">
-                Refer a friend, sibling, or cousin. After enrolment and their first session, they also get 2 welcome boosters.
-              </p>
-            </div>
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-amber-300/25 bg-amber-300/10 text-amber-200 transition group-hover:scale-105">
-              <Gift className="h-5 w-5" />
-            </span>
-          </div>
-        </Link>
-      </section>
 
       <div className="grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
         <section className="premium-card rounded-xl p-6">
@@ -257,11 +199,10 @@ export default async function DashboardPage() {
           </div>
         </section>
 
-        <section className="grid gap-4 sm:grid-cols-3 xl:grid-cols-1">
+        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
           {[
             ["Join Class", "/class", Video],
             ["View Curriculum", `/curriculum?level=${data.activeCourseLevel}`, BookOpenCheck],
-            ["My Resources", `/resources?level=${data.activeCourseLevel}`, FolderOpen],
           ].map(([label, href, Icon]) => (
             <Link
               key={String(label)}

@@ -48,7 +48,6 @@ export async function joinClassAction(formData: FormData) {
     revalidatePath("/homework");
     revalidatePath("/class");
     revalidatePath("/progress");
-    revalidatePath("/league");
     revalidatePath("/admin");
     revalidatePath("/admin/attendance");
     revalidatePath("/admin/students");

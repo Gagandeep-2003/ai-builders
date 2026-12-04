@@ -609,7 +609,6 @@ export async function promoteStudentToLevelTwoAction(
   revalidatePath("/homework");
   revalidatePath("/journey");
   revalidatePath("/progress");
-  revalidatePath("/resources");
   const formattedStart = new Intl.DateTimeFormat("en", {
     timeZone: student.timeZone || batch.timeZone,
     dateStyle: "medium",
@@ -949,49 +948,6 @@ export async function deleteHomeworkAction(formData: FormData) {
   revalidatePath("/progress");
 }
 
-export async function createResourceAction(formData: FormData) {
-  const supabase = await getAdminClient();
-  if (!supabase) {
-    revalidatePath("/admin/resources");
-    return;
-  }
-
-  const sessionId = requiredValue(formData, "sessionId");
-  if (!sessionId) return;
-
-  const { data: session } = await supabase
-    .from("sessions")
-    .select("module_id")
-    .eq("id", sessionId)
-    .single();
-
-  if (!session?.module_id) return;
-
-  await supabase.from("resources").insert({
-    title: requiredValue(formData, "title"),
-    type: requiredValue(formData, "type") || "link",
-    url: requiredValue(formData, "url"),
-    module_id: session.module_id,
-    session_id: sessionId,
-  });
-
-  revalidatePath("/admin/resources");
-  revalidatePath("/resources");
-  revalidatePath("/dashboard");
-}
-
-export async function deleteResourceAction(formData: FormData) {
-  const supabase = await getAdminClient();
-  if (!supabase) {
-    revalidatePath("/admin/resources");
-    return;
-  }
-
-  await supabase.from("resources").delete().eq("id", String(formData.get("resourceId") ?? ""));
-  revalidatePath("/admin/resources");
-  revalidatePath("/resources");
-}
-
 export async function saveAttendanceAction(formData: FormData) {
   const supabase = await getAdminClient();
   if (!supabase) {
@@ -1099,7 +1055,7 @@ export async function reviewHomeworkSubmissionAction(formData: FormData) {
       .in("status", ["submitted", "reviewed", "revision_requested"]);
   }
 
-  for (const path of ["/admin", "/admin/homework", "/admin/progress", "/dashboard", "/homework", `/homework/${homeworkId}`, "/progress", "/league"]) {
+  for (const path of ["/admin", "/admin/homework", "/admin/progress", "/dashboard", "/homework", `/homework/${homeworkId}`, "/progress"]) {
     revalidatePath(path);
   }
 }
@@ -1135,7 +1091,6 @@ export async function overrideClassOccurrenceAction(formData: FormData) {
   revalidatePath("/curriculum");
   revalidatePath("/homework");
   revalidatePath("/progress");
-  revalidatePath("/league");
   redirect("/admin/attendance?attendanceOverride=saved");
 }
 
@@ -1165,7 +1120,7 @@ export async function awardMentorBadgeAction(formData: FormData) {
     },
     { onConflict: "student_id,badge_id" },
   );
-  for (const path of ["/admin/progress", "/dashboard", "/progress", "/journey", "/league"]) revalidatePath(path);
+  for (const path of ["/admin/progress", "/dashboard", "/progress", "/journey"]) revalidatePath(path);
 }
 
 export async function revokeMentorBadgeAction(formData: FormData) {
@@ -1174,7 +1129,7 @@ export async function revokeMentorBadgeAction(formData: FormData) {
   const awardId = requiredValue(formData, "awardId");
   if (!awardId) return;
   await supabase.from("student_badges").delete().eq("id", awardId).eq("source", "mentor");
-  for (const path of ["/admin/progress", "/dashboard", "/progress", "/journey", "/league"]) revalidatePath(path);
+  for (const path of ["/admin/progress", "/dashboard", "/progress", "/journey"]) revalidatePath(path);
 }
 
 export async function postAnnouncementAction(formData: FormData) {

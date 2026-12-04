@@ -11,7 +11,6 @@ import {
   CornerDownLeft,
   Droplets,
   History,
-  MousePointer2,
   Palette,
   Pause,
   Play,
@@ -73,14 +72,6 @@ const PAGE_NAV_ITEMS: StudentSearchItem[] = [
     keywords: ["homework", "tasks", "assignments", "challenges", "work"],
     priority: 2,
   },
-  {
-    title: "Resources",
-    eyebrow: "Navigate",
-    description: "Session decks, links, videos, and notes shared by your mentor.",
-    href: "/resources",
-    keywords: ["resources", "library", "decks", "links", "materials"],
-    priority: 2,
-  },
 ];
 
 function normalize(value: string) {
@@ -90,14 +81,12 @@ function normalize(value: string) {
 const SEARCH_ALIASES: Record<string, string[]> = {
   assignment: ["homework", "task", "challenge"],
   assignments: ["homework", "tasks", "challenges"],
-  deck: ["resource", "presentation", "slides", "canva"],
   lesson: ["session", "curriculum", "module"],
   lessons: ["sessions", "curriculum", "modules"],
   meeting: ["class", "meet", "schedule"],
   score: ["progress", "completed", "submitted"],
   submission: ["homework", "submitted", "evidence"],
   teacher: ["class", "mentor", "schedule"],
-  video: ["resource", "session", "canva"],
 };
 
 function expandSearchTerms(query: string) {
@@ -343,7 +332,7 @@ const HELP_ITEMS = [
   },
   {
     title: "Find live class info",
-    description: "Try: next class, makeup class, schedule, resources, profile.",
+    description: "Try: next class, makeup class, schedule, profile.",
   },
   {
     title: "Control appearance",
@@ -352,10 +341,6 @@ const HELP_ITEMS = [
   {
     title: "Start a focus timer",
     description: "Search timer, focus, study timer, or pomodoro; then hold the pressure valve to choose a duration.",
-  },
-  {
-    title: "Control the fluid cursor",
-    description: "Use the Fluid cursor quick action to switch the rainbow trail on or return to the normal cursor.",
   },
 ];
 
@@ -381,13 +366,11 @@ export function StudentStrandsSearch({
   const [focusTotalSeconds, setFocusTotalSeconds] = useState(25 * 60);
   const [focusRunning, setFocusRunning] = useState(false);
   const [waterRelease, setWaterRelease] = useState(false);
-  const [splashCursorEnabled, setSplashCursorEnabled] = useState(true);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const lastToneCountRef = useRef(0);
   const { theme } = useTheme();
-  const splashCursorPreferenceKey = `ai-builders-splash-cursor-enabled:${studentId}`;
   const recentSearchesKey = `ai-builders-recent-searches:${studentId}`;
   const firstName = studentName.split(" ")[0] || "Builder";
   const normalizedQuery = normalize(debouncedQuery);
@@ -405,12 +388,7 @@ export function StudentStrandsSearch({
     ["timer", "focus", "focus timer", "study timer", "pomodoro", "pressure timer"].some(
       (command) => normalizedQuery === command || normalizedQuery.includes(command),
     );
-  const isCursorCommand =
-    hasQuery &&
-    ["cursor", "fluid cursor", "splash cursor", "rainbow cursor", "normal cursor"].some(
-      (command) => normalizedQuery === command || normalizedQuery.includes(command),
-    );
-  const isCommand = isHelp || isThemeCommand || isTimerCommand || isCursorCommand;
+  const isCommand = isHelp || isThemeCommand || isTimerCommand;
   const nextTheme = theme === "dark" ? "light" : "dark";
 
   useEffect(() => {
@@ -423,7 +401,6 @@ export function StudentStrandsSearch({
 
   useEffect(() => {
     const initialStateTimer = window.setTimeout(() => {
-      setSplashCursorEnabled(window.localStorage.getItem(splashCursorPreferenceKey) !== "false");
       try {
         const stored = JSON.parse(window.localStorage.getItem(recentSearchesKey) ?? "[]");
         if (Array.isArray(stored)) {
@@ -434,17 +411,8 @@ export function StudentStrandsSearch({
       }
     }, 0);
 
-    const handleState = (event: Event) => {
-      const enabled = (event as CustomEvent<{ enabled: boolean }>).detail?.enabled;
-      if (typeof enabled === "boolean") setSplashCursorEnabled(enabled);
-    };
-
-    window.addEventListener("portal:splash-cursor-state", handleState);
-    return () => {
-      window.clearTimeout(initialStateTimer);
-      window.removeEventListener("portal:splash-cursor-state", handleState);
-    };
-  }, [recentSearchesKey, splashCursorPreferenceKey]);
+    return () => window.clearTimeout(initialStateTimer);
+  }, [recentSearchesKey]);
 
   const rememberSearch = useCallback((value: string) => {
     const trimmed = value.trim();
@@ -460,13 +428,6 @@ export function StudentStrandsSearch({
     setRecentSearches([]);
     window.localStorage.removeItem(recentSearchesKey);
   }, [recentSearchesKey]);
-
-  function toggleSplashCursor() {
-    const enabled = !splashCursorEnabled;
-    setSplashCursorEnabled(enabled);
-    window.localStorage.setItem(splashCursorPreferenceKey, String(enabled));
-    window.dispatchEvent(new CustomEvent("portal:set-splash-cursor", { detail: { enabled } }));
-  }
 
   const searchableItems = useMemo(() => {
     const seen = new Set(items.map((item) => `${item.href}::${normalize(item.title)}`));
@@ -680,8 +641,7 @@ export function StudentStrandsSearch({
                 glowIntensity={0.16}
                 opacity={0.82}
                 gridRotation={0}
-                mouseInteraction
-                mouseInteractionRadius={0.82}
+                mouseInteraction={false}
               />
             </div>
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_18%,rgba(249,115,22,0.13),transparent_34%),radial-gradient(circle_at_50%_36%,rgba(6,182,212,0.10),transparent_38%),linear-gradient(180deg,rgba(12,10,18,0.12),rgba(12,10,18,0.78))]" />
@@ -714,19 +674,6 @@ export function StudentStrandsSearch({
               </div>
               <div className="flex items-center gap-2">
                 <button
-                  onClick={toggleSplashCursor}
-                  data-cursor-tour="fluid-toggle"
-                  className="button-motion inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-bg-elevated px-3 text-xs font-semibold text-text-secondary hover:border-accent/40 hover:text-accent"
-                  aria-label={`${splashCursorEnabled ? "Disable" : "Enable"} fluid cursor`}
-                  aria-pressed={splashCursorEnabled}
-                >
-                  <MousePointer2 className="h-4 w-4" />
-                  <span className="hidden sm:inline">Fluid cursor</span>
-                  <span className={splashCursorEnabled ? "text-accent" : "text-text-muted"}>
-                    {splashCursorEnabled ? "On" : "Off"}
-                  </span>
-                </button>
-                <button
                   onClick={close}
                   className="button-motion grid h-10 w-10 place-items-center rounded-xl border border-border bg-bg-elevated text-text-secondary"
                   aria-label="Close search"
@@ -745,7 +692,7 @@ export function StudentStrandsSearch({
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
                     onKeyDown={handleInputKeyDown}
-                    placeholder="Search lessons, homework, tools, resources, progress..."
+                    placeholder="Search lessons, homework, tools, progress..."
                     aria-label="Search the portal"
                     className="w-full rounded-2xl border border-accent/25 bg-bg-base/84 py-5 pl-14 pr-16 font-heading text-xl font-bold text-text-primary outline-none shadow-[0_0_60px_rgba(110,231,183,0.11)] transition focus:border-accent/70"
                   />
@@ -790,7 +737,7 @@ export function StudentStrandsSearch({
                         </button>
                       </div>
                     ) : null}
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="grid gap-3 sm:grid-cols-3">
                       <button
                         onClick={() => {
                           ensureAudioContext();
@@ -815,7 +762,7 @@ export function StudentStrandsSearch({
                           <Command className="h-4 w-4 text-accent" />
                         </span>
                         <span className="mt-2 block text-sm leading-6 text-text-secondary">
-                          See examples for finding sessions, homework, tools, classes, and resources.
+                          See examples for finding sessions, homework, tools, and classes.
                         </span>
                       </button>
                       <button
@@ -830,27 +777,12 @@ export function StudentStrandsSearch({
                           Jump straight to class timing, Meet access, and schedule information.
                         </span>
                       </button>
-                      <button
-                        onClick={toggleSplashCursor}
-                        className="group rounded-2xl border border-border bg-white/[0.025] p-4 text-left transition hover:-translate-y-0.5 hover:border-accent/35"
-                        aria-pressed={splashCursorEnabled}
-                      >
-                        <span className="flex items-center justify-between gap-3">
-                          <span className="font-heading font-bold text-text-primary">Fluid cursor</span>
-                          <MousePointer2 className="h-4 w-4 text-accent" />
-                        </span>
-                        <span className="mt-2 block text-sm leading-6 text-text-secondary">
-                          {splashCursorEnabled
-                            ? "On · Switch off to use the normal cursor."
-                            : "Off · Turn on the rainbow fluid trail."}
-                        </span>
-                      </button>
                     </div>
                     <div className="mt-4 flex flex-wrap items-center gap-2">
                       <span className="font-mono text-[0.62rem] uppercase tracking-[0.16em] text-text-muted">
                         Try
                       </span>
-                      {["continue homework", "my next class", "module 2 resources", "submitted work", "timer"].map((suggestion) => (
+                      {["continue homework", "my next class", "module 2", "submitted work", "timer"].map((suggestion) => (
                         <button
                           key={suggestion}
                           onClick={() => setQuery(suggestion)}
@@ -894,39 +826,6 @@ export function StudentStrandsSearch({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                   >
                     <LiquidPressureTimer getAudioContext={ensureAudioContext} onStart={startFocusTimer} />
-                  </motion.div>
-                ) : isCursorCommand ? (
-                  <motion.div
-                    className="overflow-hidden rounded-3xl border border-accent/25 bg-bg-base/80 shadow-[0_24px_80px_rgba(0,0,0,0.28)]"
-                    initial={{ opacity: 0, y: 18, scale: 0.97 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ type: "spring", stiffness: 260, damping: 22 }}
-                  >
-                    <div className="relative flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-                      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_16%_10%,rgba(168,85,247,0.16),transparent_34%),radial-gradient(circle_at_86%_34%,rgba(6,182,212,0.13),transparent_32%)]" />
-                      <div className="relative flex items-start gap-4">
-                        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-accent/25 bg-accent/10 text-accent">
-                          <MousePointer2 className="h-5 w-5" />
-                        </span>
-                        <div>
-                          <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">
-                            Cursor effect
-                          </p>
-                          <h3 className="mt-2 font-heading text-2xl font-bold">
-                            Fluid cursor is {splashCursorEnabled ? "on" : "off"}
-                          </h3>
-                          <p className="mt-2 max-w-xl text-sm leading-6 text-text-secondary">
-                            The rainbow fluid trail appears over student pages, excluding the sidebar and AI Builders League.
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        onClick={toggleSplashCursor}
-                        className="button-motion relative min-h-12 w-full rounded-xl border border-accent/30 bg-accent px-5 font-heading font-bold text-bg-base sm:w-auto sm:min-w-48"
-                      >
-                        {splashCursorEnabled ? "Use normal cursor" : "Enable fluid cursor"}
-                      </button>
-                    </div>
                   </motion.div>
                 ) : isThemeCommand ? (
                   <motion.div
@@ -1036,7 +935,7 @@ export function StudentStrandsSearch({
                       Try searching for a session name, tool, homework title, resource, class, progress, or module number.
                     </p>
                     <div className="mt-4 flex flex-wrap gap-2">
-                      {["ChatGPT", "home task", "Module 2", "resources", "progress"].map((suggestion) => (
+                      {["ChatGPT", "home task", "Module 2", "progress"].map((suggestion) => (
                         <button
                           key={suggestion}
                           onClick={() => setQuery(suggestion)}

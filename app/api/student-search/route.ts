@@ -57,14 +57,6 @@ export async function GET() {
       ],
       priority: homework.status === "pending" ? 10 : 3,
     })),
-    ...data.resources.map((resource) => ({
-      title: resource.title,
-      eyebrow: resource.type,
-      description: `${resource.sessionName} resource`,
-      href: "/resources",
-      keywords: ["resource", resource.type, resource.moduleId, resource.title],
-      priority: 2,
-    })),
     {
       title: "My Class",
       eyebrow: "Live class",
@@ -88,22 +80,6 @@ export async function GET() {
       href: "/profile",
       keywords: ["profile", "parent", "country", "password", "avatar"],
       priority: 1,
-    },
-    {
-      title: "AI Builders League",
-      eyebrow: "Momentum",
-      description: "See your points, class streak, homework momentum, and current AI Builders League position.",
-      href: "/league",
-      keywords: ["leaderboard", "league", "rank", "points", "streak", "competition"],
-      priority: 4,
-    },
-    {
-      title: "$100 Refer & Earn",
-      eyebrow: "Family and friends reward",
-      description: "Introduce a new learner, track their progress, and earn a $100 cash bonus after their first paid live class.",
-      href: "/referrals",
-      keywords: ["referral", "refer", "friend", "sibling", "cousin", "family", "reward", "cash", "100 dollars"],
-      priority: 3,
     },
   ];
 
