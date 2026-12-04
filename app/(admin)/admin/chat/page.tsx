@@ -1,5 +1,6 @@
 import { MessageSquareText } from "lucide-react";
 import { markAdminChatReadAction, sendAdminChatMessageAction } from "@/app/actions/chat";
+import { ChatNotificationSettings } from "@/components/chat/chat-notification-settings";
 import { ChatPanel } from "@/components/chat/chat-panel";
 import { ChatReadMarker } from "@/components/chat/chat-read-marker";
 import { ChatThreadList } from "@/components/chat/chat-thread-list";
@@ -26,6 +27,7 @@ export default async function AdminChatPage({
         title="Student Chat"
         subtitle="Private mentor messages, quick follow-ups, and voice notes for every student."
       />
+      <ChatNotificationSettings />
 
       <section className="grid gap-5 xl:grid-cols-[24rem_minmax(0,1fr)]">
         <aside className="premium-card overflow-hidden rounded-3xl">
