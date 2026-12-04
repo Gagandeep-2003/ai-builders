@@ -81,22 +81,6 @@ export async function GET() {
       keywords: ["profile", "parent", "country", "password", "avatar"],
       priority: 1,
     },
-    {
-      title: "AI Builders League",
-      eyebrow: "Momentum",
-      description: "See your points, class streak, homework momentum, and current AI Builders League position.",
-      href: "/league",
-      keywords: ["leaderboard", "league", "rank", "points", "streak", "competition"],
-      priority: 4,
-    },
-    {
-      title: "$100 Refer & Earn",
-      eyebrow: "Family and friends reward",
-      description: "Introduce a new learner, track their progress, and earn a $100 cash bonus after their first paid live class.",
-      href: "/referrals",
-      keywords: ["referral", "refer", "friend", "sibling", "cousin", "family", "reward", "cash", "100 dollars"],
-      priority: 3,
-    },
   ];
 
   return Response.json({ items });

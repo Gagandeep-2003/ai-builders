@@ -25,10 +25,6 @@ const StudentStrandsSearch = dynamic(
   () => import("@/components/portal/student-strands-search").then((module) => module.StudentStrandsSearch),
   { ssr: false },
 );
-const ReferralCampaignLaunch = dynamic(
-  () => import("@/components/portal/referral-campaign-launch").then((module) => module.ReferralCampaignLaunch),
-  { ssr: false },
-);
 const BadgeCelebration = dynamic(
   () => import("@/components/portal/badge-celebration").then((module) => module.BadgeCelebration),
   { ssr: false },
@@ -95,13 +91,6 @@ function adminActions(summary: AdminPortalSummary): AdminCommandAction[] {
       href: "/admin/slots",
       tone: "info",
       keywords: ["slots", "availability", "booking", "calendar"],
-    },
-    {
-      title: "Review referrals",
-      description: "Follow student introductions, enrolment progress, and rewards.",
-      href: "/admin/referrals",
-      tone: "warm",
-      keywords: ["referral", "friend", "sibling", "reward"],
     },
   ];
 }
@@ -273,7 +262,6 @@ export function PortalShell({
         <>
           {richEffects ? <StudentSplashCursor studentId={profileId} /> : null}
           <StudentStrandsSearch studentId={profileId} studentName={profileName} />
-          <ReferralCampaignLaunch studentId={profileId} studentName={profileName} />
           <BadgeCelebration
             key={studentSummary?.unseenBadge?.id ?? "no-unseen-badge"}
             award={studentSummary?.unseenBadge}

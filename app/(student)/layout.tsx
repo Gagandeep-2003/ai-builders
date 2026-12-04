@@ -10,8 +10,6 @@ const links: NavLink[] = [
   { href: "/class", label: "My Class", icon: "calendar", priority: true },
   { href: "/chat", label: "Mentor Chat", icon: "message", priority: true },
   { href: "/progress", label: "Progress", icon: "chart" },
-  { href: "/league", label: "AI Builders League", icon: "league" },
-  { href: "/referrals", label: "$100 Refer & Earn", icon: "referrals" },
   { href: "/profile", label: "Profile", icon: "profile" },
 ];
 

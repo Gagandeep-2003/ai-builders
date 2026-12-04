@@ -28,8 +28,6 @@ import {
   type PasswordChangeRequest,
   type PasswordRequestStatus,
   type RescheduleRequestStatus,
-  type ReferralSubmission,
-  type ReferralStatus,
   type AttendanceStatus,
   type SubmissionStatus,
   type StudentProfile,
@@ -550,23 +548,6 @@ function mapStudentBadge(row: DbRow): StudentBadge | null {
     awardedAt: text(row, "awarded_at"),
     seenAt: text(row, "seen_at"),
     definition: mapBadgeDefinition(definition),
-  };
-}
-
-function mapReferral(row: DbRow): ReferralSubmission {
-  const student = relation(row, "students");
-  return {
-    id: text(row, "id"),
-    studentId: text(row, "student_id"),
-    studentName: student ? text(student, "full_name") : text(row, "student_name"),
-    referredName: text(row, "referred_name"),
-    referredContact: text(row, "referred_contact"),
-    relationship: text(row, "relationship"),
-    note: text(row, "note"),
-    status: text(row, "status", "pending") as ReferralStatus,
-    adminNote: text(row, "admin_note"),
-    createdAt: text(row, "created_at"),
-    reviewedAt: text(row, "reviewed_at"),
   };
 }
 
@@ -1595,34 +1576,6 @@ async function getAdminAchievementDataImpl(): Promise<AchievementData> {
 export const getAdminAchievementData = cache(() =>
   measureServer("admin.achievements", getAdminAchievementDataImpl),
 );
-
-export async function getStudentReferralData(): Promise<ReferralSubmission[]> {
-  const context = await getStudentContextData();
-  const supabase = await createServerSupabaseClient();
-  if (!supabase) return [];
-
-  const { data, error } = await supabase
-    .from("referrals")
-    .select("id, student_id, referred_name, referred_contact, relationship, note, status, admin_note, created_at, reviewed_at")
-    .eq("student_id", context.student.id)
-    .order("created_at", { ascending: false });
-
-  if (error) return [];
-  return data?.map((row) => mapReferral(row)) ?? [];
-}
-
-export async function getAdminReferralData(): Promise<ReferralSubmission[]> {
-  const supabase = await createServerSupabaseClient();
-  if (!supabase) return [];
-
-  const { data, error } = await supabase
-    .from("referrals")
-    .select("id, student_id, referred_name, referred_contact, relationship, note, status, admin_note, created_at, reviewed_at, students(full_name)")
-    .order("created_at", { ascending: false });
-
-  if (error) return [];
-  return data?.map((row) => mapReferral(row)) ?? [];
-}
 
 export async function getStudentChatData(): Promise<StudentChatData> {
   const context = await getStudentContextData();

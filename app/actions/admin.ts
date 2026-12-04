@@ -1055,7 +1055,7 @@ export async function reviewHomeworkSubmissionAction(formData: FormData) {
       .in("status", ["submitted", "reviewed", "revision_requested"]);
   }
 
-  for (const path of ["/admin", "/admin/homework", "/admin/progress", "/dashboard", "/homework", `/homework/${homeworkId}`, "/progress", "/league"]) {
+  for (const path of ["/admin", "/admin/homework", "/admin/progress", "/dashboard", "/homework", `/homework/${homeworkId}`, "/progress"]) {
     revalidatePath(path);
   }
 }
@@ -1091,7 +1091,6 @@ export async function overrideClassOccurrenceAction(formData: FormData) {
   revalidatePath("/curriculum");
   revalidatePath("/homework");
   revalidatePath("/progress");
-  revalidatePath("/league");
   redirect("/admin/attendance?attendanceOverride=saved");
 }
 
@@ -1121,7 +1120,7 @@ export async function awardMentorBadgeAction(formData: FormData) {
     },
     { onConflict: "student_id,badge_id" },
   );
-  for (const path of ["/admin/progress", "/dashboard", "/progress", "/journey", "/league"]) revalidatePath(path);
+  for (const path of ["/admin/progress", "/dashboard", "/progress", "/journey"]) revalidatePath(path);
 }
 
 export async function revokeMentorBadgeAction(formData: FormData) {
@@ -1130,7 +1129,7 @@ export async function revokeMentorBadgeAction(formData: FormData) {
   const awardId = requiredValue(formData, "awardId");
   if (!awardId) return;
   await supabase.from("student_badges").delete().eq("id", awardId).eq("source", "mentor");
-  for (const path of ["/admin/progress", "/dashboard", "/progress", "/journey", "/league"]) revalidatePath(path);
+  for (const path of ["/admin/progress", "/dashboard", "/progress", "/journey"]) revalidatePath(path);
 }
 
 export async function postAnnouncementAction(formData: FormData) {

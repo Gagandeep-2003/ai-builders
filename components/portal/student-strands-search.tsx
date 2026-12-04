@@ -906,7 +906,7 @@ export function StudentStrandsSearch({
                             Fluid cursor is {splashCursorEnabled ? "on" : "off"}
                           </h3>
                           <p className="mt-2 max-w-xl text-sm leading-6 text-text-secondary">
-                            The rainbow fluid trail appears over student pages, excluding the sidebar and AI Builders League.
+                            The rainbow fluid trail appears over student pages, excluding the sidebar.
                           </p>
                         </div>
                       </div>

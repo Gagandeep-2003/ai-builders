@@ -1,7 +1,6 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { usePathname } from "next/navigation";
 import { ArrowRight, MousePointer2, X } from "lucide-react";
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 
@@ -184,7 +183,6 @@ function CursorOnboarding({
 }
 
 export function StudentSplashCursor({ studentId }: { studentId: string }) {
-  const pathname = usePathname();
   const [enabled, setEnabled] = useState(false);
   const [ready, setReady] = useState(false);
   const [showTour, setShowTour] = useState(false);
@@ -225,7 +223,7 @@ export function StudentSplashCursor({ studentId }: { studentId: string }) {
     setShowTour(false);
   }
 
-  if (!ready || !enabled || pathname === "/league" || pathname.startsWith("/league/")) return null;
+  if (!ready || !enabled) return null;
 
   return (
     <>

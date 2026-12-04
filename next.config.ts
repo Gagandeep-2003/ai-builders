@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/resources/:path*", destination: "/dashboard", permanent: false },
       { source: "/admin/resources/:path*", destination: "/admin", permanent: false },
+      { source: "/league/:path*", destination: "/dashboard", permanent: false },
+      { source: "/referrals/:path*", destination: "/dashboard", permanent: false },
+      { source: "/admin/referrals/:path*", destination: "/admin", permanent: false },
     ];
   },
   experimental: {
