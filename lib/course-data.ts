@@ -1,3 +1,5 @@
+import { getLevelOneExercise, levelOneModuleContent, levelOneSessionContent } from "@/lib/level-one-curriculum";
+
 export type Role = "student" | "admin";
 export type SubmissionStatus = "pending" | "submitted" | "revision_requested" | "reviewed";
 export type AttendanceStatus = "present" | "absent" | "rescheduled";
@@ -357,65 +359,12 @@ export type ChatThreadSummary = {
   unreadCount: number;
 };
 
-export const modules: CourseModule[] = [
-  {
-    id: "m1",
-    title: "Agentic AI Essentials: Prompts to Projects",
-    description:
-      "An AI essentials journey from prompting fundamentals to practical study systems, creative AI, smart data, local AI, and a polished showcase.",
-    orderIndex: 1,
-    sessionCount: 8,
-  },
-  {
-    id: "m2",
-    title: "Vibe Coding Lab: Idea to App",
-    description:
-      "Students turn ideas into real apps using AI, no-code builders, design tools, AI ethics, and a smart app showcase.",
-    orderIndex: 2,
-    sessionCount: 8,
-  },
-  {
-    id: "m3",
-    title: "Automation Studio: Agents & Workflows",
-    description:
-      "Students move from AI agent foundations to real automation workflows with n8n, Zapier, ClawBot, and a final showcase.",
-    orderIndex: 3,
-    sessionCount: 8,
-  },
-];
-
-const sessionBlueprints = [
-  [
-    ["Welcome to the AI Era", "Understand what AI can and cannot do, learn prompt engineering fundamentals, role prompting, and chain-of-thought style reasoning.", ["ChatGPT", "Claude", "Gemini"], "AI literacy prompt journal"],
-    ["AI for School: Study Smarter", "Use AI to create study guides, explain complex topics, generate practice questions, summarize textbook chapters, and build flashcards for a real school subject.", ["Gemini", "NotebookLM"], "Complete AI study system"],
-    ["AI for Creative Writing", "Use AI as a writing partner for brainstorming, outlining, drafting, editing, and improving blog posts, essays, or stories.", ["QuillBot", "ZeroGPT", "WrizzleAI"], "AI-assisted writing piece"],
-    ["AI Image & Video Creation", "Explore AI image generation, Canva AI, and creative media tools while discussing AI art ethics, copyright, and deepfakes.", ["Gemini", "Canva AI", "MidJourney"], "Creative visual media board"],
-    ["AI Audio Generation", "Create AI-generated music, voice, and sound effects for podcasts, games, storytelling, and creative projects.", ["Suno AI", "ElevenLabs", "Udio"], "AI audio clip or soundtrack"],
-    ["AI for Tasks Organisation: The Data Analyst", "Organize tasks, notes, and information with AI; analyze simple datasets, summarize information, create task plans, and generate insights.", ["Notion AI", "Claude", "OpenAI"], "AI task and data insight system"],
-    ["AI without Internet: Going Local", "Run AI without internet, organize local tasks, and understand local AI project workflows.", ["Ollama", "LM Studio", "Gemma"], "Local AI setup plan"],
-    ["AI Presentations: Pitch Like a Pro / Showcase Session", "Create and present an AI-powered presentation showcasing the learning journey and module projects.", ["Gamma AI"], "Module 1 showcase presentation"],
-  ],
-  [
-    ["Vibe Coding: No-Code App Magic", "Build a simple app with AI prompts without writing code, turning an idea into a working app and customizing the generated interface.", ["Bolt.new"], "No-code app prototype"],
-    ["Vibe Coding: From Idea to App", "Build production-ready apps through conversation with AI agents that design, code, and deploy an application from start to finish.", ["Emergent.sh"], "AI-built app draft"],
-    ["Figma AI Tools", "Design frontend screens using Figma AI design generation and Make features.", ["Figma AI"], "Frontend design mockup"],
-    ["No-Code GPT Wrappers", "Build GPT wrappers and AI-powered apps around useful workflows and user-facing interfaces.", ["OpenAI GPTs"], "GPT wrapper prototype"],
-    ["Google AI Studio: Gemini Playground / AntiGravity", "Explore Google AI Studio and Gemini Playground for hands-on AI experimentation and creative app projects.", ["Google AI Studio", "Gemini Playground"], "Gemini experiment prototype"],
-    ["Exploring Google Labs AI", "Experiment with Google Labs tools and evaluate how emerging AI features can support creative projects.", ["Google Whisk.ai"], "Google Labs experiment log"],
-    ["AI Ethics & Responsibility", "Evaluate AI bias, misinformation, privacy, deepfakes, disclosure, school use, and regulation, then create an AI Ethics Code.", ["Sensity AI", "Hive AI"], "School AI ethics code"],
-    ["Showcase Session: Present Your Smart AI App", "Present AI-powered applications and projects built throughout the module with a clear product narrative.", ["Gamma AI"], "Module 2 smart app showcase"],
-  ],
-  [
-    ["AI Agents and Tools", "Understand how AI agents work, what tools power them, and how agents differ from ordinary AI chat workflows.", ["AI Tools"], "AI agent concept map"],
-    ["Introduction to AI Automation", "Learn automation logic through examples such as n8n workflows that summarize emails and post to Slack.", ["n8n"], "Automation logic map"],
-    ["Build Your First AI Workflow", "Build a trigger-to-output workflow where a form submission is processed by AI and routed to an output such as an email notification.", ["n8n", "Gemini"], "First AI workflow"],
-    ["AI Workflow: Content Pipeline", "Build a complete content pipeline where AI generates a blog post, social caption, image alt text, and a ready-to-publish package.", ["n8n"], "AI content pipeline"],
-    ["Advanced Automations using Zapier", "Create advanced multi-step automation workflows that connect apps and automate complex processes.", ["Zapier"], "Advanced Zapier workflow"],
-    ["Introduction to ClawBot", "Install, configure, and launch a VPS-based automation hub with ClawBot foundations.", ["ClawBot"], "ClawBot automation hub setup"],
-    ["Mastering ClawBot Skills", "Implement document and file handling skills, integrate channel connectors, and extend ClawBot with custom skills.", ["ClawBot"], "Custom ClawBot skill"],
-    ["Showcase Session: Present Your Smart AI App", "Present final automation projects built throughout the module and explain the workflow, tools, and impact.", ["ClawBot", "Gamma AI"], "Module 3 automation showcase"],
-  ],
-] as const;
+export const modules: CourseModule[] = levelOneModuleContent.map((module, index) => ({
+  ...module,
+  id: `m${index + 1}`,
+  orderIndex: index + 1,
+  sessionCount: levelOneSessionContent[index].length,
+}));
 
 const baseDates = [
   "2026-06-15",
@@ -444,19 +393,15 @@ const baseDates = [
   "2026-09-02",
 ];
 
-export const sessions: CourseSession[] = sessionBlueprints.flatMap((moduleSessions, moduleIndex) =>
-  moduleSessions.map(([title, focus, toolsCovered, studentOutput], sessionIndex) => {
+export const sessions: CourseSession[] = levelOneSessionContent.flatMap((moduleSessions, moduleIndex) =>
+  moduleSessions.map((session, sessionIndex) => {
     const globalNumber = moduleIndex * 8 + sessionIndex + 1;
     return {
+      ...session,
       id: `m${moduleIndex + 1}s${sessionIndex + 1}`,
       moduleId: `m${moduleIndex + 1}`,
-      title,
       sessionNumber: sessionIndex + 1,
       globalNumber,
-      focus,
-      toolsCovered: [...toolsCovered],
-      studentOutput,
-      description: `${focus} Students leave with a concrete artifact they can refine between sessions.`,
       date: baseDates[globalNumber - 1],
     };
   }),
@@ -513,7 +458,7 @@ export const demoBatch: Batch = {
   pauses: [],
 };
 
-export const demoHomework: HomeworkItem[] = [
+const demoHomeworkRows: HomeworkItem[] = [
   {
     id: "hw-m1s1-class",
     sessionId: "m1s1",
@@ -599,6 +544,13 @@ export const demoHomework: HomeworkItem[] = [
     status: "pending",
   },
 ];
+
+export const demoHomework = demoHomeworkRows.map((item) => {
+  const session = sessions.find(({ id }) => id === item.sessionId);
+  if (!session) return item;
+  const exercise = getLevelOneExercise(Math.ceil(session.globalNumber / 8), session.sessionNumber, item.kind, 1);
+  return { ...item, ...exercise, sessionName: session.title };
+});
 
 export const demoResources: ResourceItem[] = [
   {

@@ -190,16 +190,12 @@ function TaskCelebration({
 export function HomeworkDocumentViewer({
   homeworkId,
   sessionId,
-  src,
-  title,
   initialStartedAt,
   initialTimeSpentSeconds,
   completed,
 }: {
   homeworkId: string;
   sessionId: string;
-  src: string;
-  title: string;
   initialStartedAt?: string;
   initialTimeSpentSeconds?: number;
   completed: boolean;
@@ -626,20 +622,6 @@ export function HomeworkDocumentViewer({
         </div>
       </div>
 
-      {src ? (
-        <div className="overflow-hidden rounded-xl border border-border bg-bg-card">
-          <iframe
-            src={src}
-            title={title}
-            className="h-[72vh] min-h-[640px] w-full bg-white"
-            loading="lazy"
-          />
-        </div>
-      ) : (
-        <div className="premium-card rounded-xl p-8 text-center text-text-secondary">
-          No embedded Google Doc has been attached yet. You can still complete this task after working from the class instructions.
-        </div>
-      )}
     </section>
   );
 }
