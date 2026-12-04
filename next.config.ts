@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
       { source: "/league/:path*", destination: "/dashboard", permanent: false },
       { source: "/referrals/:path*", destination: "/dashboard", permanent: false },
       { source: "/admin/referrals/:path*", destination: "/admin", permanent: false },
+      { source: "/level-two-preview/:path*", destination: "/dashboard", permanent: false },
     ];
   },
   experimental: {

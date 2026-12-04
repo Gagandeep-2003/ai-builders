@@ -10,7 +10,6 @@ const protectedPrefixes = [
   "/chat",
   "/progress",
   "/profile",
-  "/level-two-preview",
   "/admin",
 ];
 
@@ -88,7 +87,6 @@ export const config = {
     "/chat/:path*",
     "/progress/:path*",
     "/profile/:path*",
-    "/level-two-preview/:path*",
     "/admin/:path*",
   ],
 };

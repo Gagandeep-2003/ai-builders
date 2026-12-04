@@ -14,7 +14,6 @@ import { AchievementStrip } from "@/components/portal/achievement-strip";
 import { BatchPauseNotice } from "@/components/portal/batch-pause-notice";
 import { ChatDashboardBanner } from "@/components/chat/chat-dashboard-banner";
 import { ExtraSessionsNotice } from "@/components/portal/extra-sessions-notice";
-import { LevelTwoDiscovery } from "@/components/portal/level-two-discovery";
 import { StatCard } from "@/components/ui/stat-card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
@@ -91,10 +90,6 @@ export default async function DashboardPage() {
         title={`${getGreeting(now, data.student.timeZone)}, ${firstName} 👋`}
         subtitle={`Today is ${formatDate(new Date(), { weekday: "long" })}. Your next class is ${nextClassEvent?.kind === "makeup" ? "a make-up class" : nextClassEvent?.kind === "rescheduled" ? "a rescheduled class" : nextSession.title} at ${nextClassEvent ? formatClassEventTime(nextClassEvent, data.student.timeZone) : formatSessionTime(nextSession, data.batch, data.student.timeZone)}.`}
       />
-
-      {data.activeCourseLevel === 1 ? (
-        <LevelTwoDiscovery studentId={data.student.id} firstName={firstName} />
-      ) : null}
 
       {showExtraSessionsNotice ? <ExtraSessionsNotice studentId={data.student.id} /> : null}
 
