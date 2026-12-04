@@ -77,7 +77,6 @@ export function LevelTwoWorld({ className }: { className?: string }) {
     if (!mount) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     const economical = Boolean(connection?.saveData) || (navigator.hardwareConcurrency || 8) <= 4;
     const renderer = new THREE.WebGLRenderer({
@@ -348,14 +347,6 @@ export function LevelTwoWorld({ className }: { className?: string }) {
     setOpacity(graphDimension, 0);
     setOpacity(evaluationDimension, 0);
 
-    const pointer = new THREE.Vector2();
-    const pointerTarget = new THREE.Vector2();
-    const onPointerMove = (event: PointerEvent) => {
-      if (coarsePointer || reduceMotion) return;
-      pointerTarget.set((event.clientX / window.innerWidth - 0.5) * 2, (event.clientY / window.innerHeight - 0.5) * 2);
-    };
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-
     let compact = false;
     const resize = () => {
       const width = mount.clientWidth || window.innerWidth;
@@ -386,7 +377,6 @@ export function LevelTwoWorld({ className }: { className?: string }) {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const rawProgress = THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1);
       smoothProgress = reduceMotion ? rawProgress : THREE.MathUtils.lerp(smoothProgress, rawProgress, 0.065);
-      pointer.lerp(pointerTarget, 0.035);
 
       const progress = smoothProgress;
       let worldX = 1.35;
@@ -419,12 +409,12 @@ export function LevelTwoWorld({ className }: { className?: string }) {
         worldScale *= 0.72;
       }
 
-      world.position.x = THREE.MathUtils.lerp(world.position.x, worldX + pointer.x * 0.16, 0.045);
-      world.position.y = THREE.MathUtils.lerp(world.position.y, worldY - pointer.y * 0.12, 0.045);
+      world.position.x = THREE.MathUtils.lerp(world.position.x, worldX, 0.045);
+      world.position.y = THREE.MathUtils.lerp(world.position.y, worldY, 0.045);
       scaleTarget.setScalar(worldScale);
       world.scale.lerp(scaleTarget, 0.045);
-      world.rotation.y = elapsed * 0.075 + progress * Math.PI * 2.65 + pointer.x * 0.1;
-      world.rotation.x = progress * 0.5 - pointer.y * 0.06;
+      world.rotation.y = elapsed * 0.075 + progress * Math.PI * 2.65;
+      world.rotation.x = progress * 0.5;
       globeGrid.rotation.y = -elapsed * 0.026;
       orbitOne.rotation.z = elapsed * 0.08 + progress;
       orbitTwo.rotation.z = -elapsed * 0.055 - progress * 0.7;
@@ -462,13 +452,10 @@ export function LevelTwoWorld({ className }: { className?: string }) {
       surfaceMaterial.emissive.lerp(emissiveTarget, 0.04);
       keyLight.color.lerp(targetColor, 0.035);
 
-      camera.position.x = THREE.MathUtils.lerp(camera.position.x, pointer.x * 0.18, 0.035);
-      camera.position.y = THREE.MathUtils.lerp(camera.position.y, -pointer.y * 0.13, 0.035);
       const cameraDepth = (compact ? 8.4 : 7.4) - Math.sin(progress * Math.PI) * (compact ? 0.45 : 0.85) - (progress > 0.84 ? (progress - 0.84) * (compact ? 2.4 : 5.3) : 0);
       camera.position.z = THREE.MathUtils.lerp(camera.position.z, cameraDepth, 0.04);
       camera.lookAt(0, 0, 0);
       stars.rotation.y = elapsed * 0.004 + progress * 0.2;
-      stars.rotation.x = pointer.y * 0.025;
 
       renderer.render(scene, camera);
     };
@@ -489,7 +476,6 @@ export function LevelTwoWorld({ className }: { className?: string }) {
     return () => {
       running = false;
       window.cancelAnimationFrame(frame);
-      window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("visibilitychange", onVisibility);
       resizeObserver.disconnect();
       timer.dispose();

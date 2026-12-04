@@ -165,9 +165,7 @@ export function LevelTwoStory({ firstName }: { firstName: string }) {
               flicker={0.32}
               fill={0}
               speed={1.8}
-              interactive
-              cursorIntensity={0.7}
-              cursorRadius={110}
+              interactive={false}
               theme="dark"
             />
           </div>

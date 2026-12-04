@@ -296,28 +296,6 @@ textarea {
 }
 
 .premium-card {
-  --edge-proximity: 0;
-  --cursor-angle: 45deg;
-  --edge-sensitivity: 30;
-  --color-sensitivity: calc(var(--edge-sensitivity) + 20);
-  --glow-padding: 34px;
-  --cone-spread: 25;
-  --fill-opacity: 0.38;
-  --glow-color: hsl(162deg 74% 72% / 92%);
-  --glow-color-60: hsl(162deg 74% 72% / 55%);
-  --glow-color-50: hsl(162deg 74% 72% / 42%);
-  --glow-color-40: hsl(162deg 74% 72% / 32%);
-  --glow-color-30: hsl(162deg 74% 72% / 22%);
-  --glow-color-20: hsl(162deg 74% 72% / 15%);
-  --glow-color-10: hsl(162deg 74% 72% / 8%);
-  --gradient-one: radial-gradient(at 80% 55%, #6ee7b7 0px, transparent 50%);
-  --gradient-two: radial-gradient(at 69% 34%, #38bdf8 0px, transparent 50%);
-  --gradient-three: radial-gradient(at 8% 6%, #a78bfa 0px, transparent 50%);
-  --gradient-four: radial-gradient(at 41% 38%, #22d3ee 0px, transparent 50%);
-  --gradient-five: radial-gradient(at 86% 85%, #34d399 0px, transparent 50%);
-  --gradient-six: radial-gradient(at 82% 18%, #f0abfc 0px, transparent 50%);
-  --gradient-seven: radial-gradient(at 51% 4%, #67e8f9 0px, transparent 50%);
-  --gradient-base: linear-gradient(#6ee7b7 0 100%);
   position: relative;
   isolation: isolate;
   overflow: visible;
@@ -329,123 +307,11 @@ textarea {
   transform: translate3d(0, 0, 0.01px);
 }
 
-.premium-card::before,
-.premium-card::after {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: inherit;
-  content: "";
-  transition: opacity 250ms ease-out;
-}
-
-.premium-card:not(:hover)::before,
-.premium-card:not(:hover)::after,
-.premium-card:not(:hover) > .premium-card-edge-light {
-  opacity: 0;
-  transition: opacity 750ms ease-in-out;
-}
-
 .premium-card.no-border-glow {
   overflow: hidden;
 }
 
-.premium-card.no-border-glow::before,
-.premium-card.no-border-glow::after,
-.premium-card.no-border-glow > .premium-card-edge-light {
-  display: none;
-}
-
-.premium-card::before {
-  border: 1px solid transparent;
-  background:
-    linear-gradient(var(--bg-card) 0 100%) padding-box,
-    linear-gradient(rgb(255 255 255 / 0%) 0% 100%) border-box,
-    var(--gradient-one) border-box,
-    var(--gradient-two) border-box,
-    var(--gradient-three) border-box,
-    var(--gradient-four) border-box,
-    var(--gradient-five) border-box,
-    var(--gradient-six) border-box,
-    var(--gradient-seven) border-box,
-    var(--gradient-base) border-box;
-  mask-image:
-    conic-gradient(
-      from var(--cursor-angle) at center,
-      black calc(var(--cone-spread) * 1%),
-      transparent calc((var(--cone-spread) + 15) * 1%),
-      transparent calc((100 - var(--cone-spread) - 15) * 1%),
-      black calc((100 - var(--cone-spread)) * 1%)
-    );
-  opacity: calc((var(--edge-proximity) - var(--color-sensitivity)) / (100 - var(--color-sensitivity)));
-}
-
-.premium-card::after {
-  border: 1px solid transparent;
-  background:
-    var(--gradient-one) padding-box,
-    var(--gradient-two) padding-box,
-    var(--gradient-three) padding-box,
-    var(--gradient-four) padding-box,
-    var(--gradient-five) padding-box,
-    var(--gradient-six) padding-box,
-    var(--gradient-seven) padding-box,
-    var(--gradient-base) padding-box;
-  mask-image:
-    linear-gradient(to bottom, black, black),
-    radial-gradient(ellipse at 50% 50%, black 40%, transparent 65%),
-    radial-gradient(ellipse at 66% 66%, black 5%, transparent 40%),
-    radial-gradient(ellipse at 33% 33%, black 5%, transparent 40%),
-    radial-gradient(ellipse at 66% 33%, black 5%, transparent 40%),
-    radial-gradient(ellipse at 33% 66%, black 5%, transparent 40%),
-    conic-gradient(from var(--cursor-angle) at center, transparent 5%, black 15%, black 85%, transparent 95%);
-  mask-composite: subtract, add, add, add, add, add;
-  mix-blend-mode: soft-light;
-  opacity: calc(var(--fill-opacity) * (var(--edge-proximity) - var(--color-sensitivity)) / (100 - var(--color-sensitivity)));
-}
-
-.premium-card-edge-light {
-  pointer-events: none;
-  position: absolute;
-  inset: calc(var(--glow-padding) * -1);
-  z-index: 0;
-  border-radius: inherit;
-  mix-blend-mode: plus-lighter;
-  opacity: calc((var(--edge-proximity) - var(--edge-sensitivity)) / (100 - var(--edge-sensitivity)));
-  mask-image:
-    conic-gradient(
-      from var(--cursor-angle) at center,
-      black 2.5%,
-      transparent 10%,
-      transparent 90%,
-      black 97.5%
-    );
-  transition: opacity 250ms ease-out;
-}
-
-.premium-card-edge-light::before {
-  position: absolute;
-  inset: var(--glow-padding);
-  border-radius: inherit;
-  content: "";
-  box-shadow:
-    inset 0 0 0 1px var(--glow-color),
-    inset 0 0 1px 0 var(--glow-color-60),
-    inset 0 0 3px 0 var(--glow-color-50),
-    inset 0 0 6px 0 var(--glow-color-40),
-    inset 0 0 15px 0 var(--glow-color-30),
-    inset 0 0 25px 2px var(--glow-color-20),
-    inset 0 0 50px 2px var(--glow-color-10),
-    0 0 1px 0 var(--glow-color-60),
-    0 0 3px 0 var(--glow-color-50),
-    0 0 6px 0 var(--glow-color-40),
-    0 0 15px 0 var(--glow-color-30),
-    0 0 25px 2px var(--glow-color-20),
-    0 0 50px 2px var(--glow-color-10);
-}
-
-.premium-card > *:not(.premium-card-edge-light) {
+.premium-card > * {
   position: relative;
   z-index: 1;
 }
@@ -829,8 +695,6 @@ textarea:focus-visible {
 .journey-profile-shell {
   --profile-x: 50%;
   --profile-y: 38%;
-  --profile-rotate-x: 0deg;
-  --profile-rotate-y: 0deg;
   position: relative;
   min-height: 28rem;
   perspective: 900px;
@@ -871,11 +735,7 @@ textarea:focus-visible {
     linear-gradient(145deg, rgba(96, 73, 110, 0.55), rgba(113, 196, 255, 0.22)),
     #0d111a;
   box-shadow: 0 28px 70px rgba(0, 0, 0, 0.36);
-  transform: rotateX(var(--profile-rotate-x)) rotateY(var(--profile-rotate-y));
-  transform-style: preserve-3d;
-  transition:
-    transform 160ms ease,
-    box-shadow 180ms ease;
+  transition: box-shadow 180ms ease;
 }
 
 .journey-profile-shell:hover .journey-profile-card {
@@ -1494,10 +1354,4 @@ textarea:focus-visible {
 html[data-portal-effects="reduced"] .badge-rays {
   display: none !important;
   animation: none !important;
-}
-
-@media (min-width: 1024px) {
-  .student-splash-cursor > div {
-    clip-path: inset(0 0 0 18rem);
-  }
 }

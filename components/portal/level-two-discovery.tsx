@@ -198,9 +198,7 @@ export function LevelTwoDiscovery({
                     flicker={0.42}
                     fill={0.08}
                     speed={2.1}
-                    interactive
-                    cursorIntensity={0.7}
-                    cursorRadius={90}
+                    interactive={false}
                     theme="dark"
                   />
                   <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-cyan-200/20 bg-[#0c0b15]/90 px-3 py-1 font-mono text-[8px] font-bold tracking-[0.18em] text-cyan-100">AGENTIC CORE</span>

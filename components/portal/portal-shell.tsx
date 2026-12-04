@@ -8,7 +8,6 @@ import type { AdminCommandAction } from "@/components/admin/admin-command-center
 import { ChatNotificationPrompt } from "@/components/chat/chat-notification-prompt";
 import { ChatUnreadPoller } from "@/components/chat/chat-unread-poller";
 import { PortalAutoSync } from "@/components/portal/portal-auto-sync";
-import { CardBorderGlow } from "@/components/ui/card-border-glow";
 import { SidebarNav, type NavBadge, type NavLink } from "@/components/ui/sidebar-nav";
 import { reportSignInToShell } from "@/lib/client-performance";
 import type {
@@ -17,10 +16,6 @@ import type {
   StudentPortalSummary,
 } from "@/lib/portal-summary";
 
-const StudentSplashCursor = dynamic(
-  () => import("@/components/portal/student-splash-cursor").then((module) => module.StudentSplashCursor),
-  { ssr: false },
-);
 const StudentStrandsSearch = dynamic(
   () => import("@/components/portal/student-strands-search").then((module) => module.StudentStrandsSearch),
   { ssr: false },
@@ -129,7 +124,6 @@ export function PortalShell({
   const pathname = usePathname();
   const [summary, setSummary] = useState<PortalSummary | null>(null);
   const [enhancementsReady, setEnhancementsReady] = useState(false);
-  const [richEffects, setRichEffects] = useState(false);
   const fetchedOnce = useRef(false);
   const refreshTimer = useRef<number | undefined>(undefined);
 
@@ -167,10 +161,7 @@ export function PortalShell({
     const allowRichEffects = !reducedMotion && !coarsePointer && !lowerCapability;
     document.documentElement.dataset.portalEffects = allowRichEffects ? "full" : "reduced";
 
-    const activate = () => {
-      setRichEffects(allowRichEffects);
-      setEnhancementsReady(true);
-    };
+    const activate = () => setEnhancementsReady(true);
     const idleWindow = window as IdleWindow;
     const idleHandle = idleWindow.requestIdleCallback?.(activate, { timeout: 1_500 });
     const timer = idleHandle == null ? window.setTimeout(activate, 900) : undefined;
@@ -257,10 +248,8 @@ export function PortalShell({
 
   return (
     <div className="min-h-screen">
-      {enhancementsReady && richEffects ? <CardBorderGlow /> : null}
       {role === "student" && enhancementsReady ? (
         <>
-          {richEffects ? <StudentSplashCursor studentId={profileId} /> : null}
           <StudentStrandsSearch studentId={profileId} studentName={profileName} />
           <BadgeCelebration
             key={studentSummary?.unseenBadge?.id ?? "no-unseen-badge"}
