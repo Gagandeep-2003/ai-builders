@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AdminCommandAction } from "@/components/admin/admin-command-center";
-import { ChatNotificationPrompt } from "@/components/chat/chat-notification-prompt";
 import { ChatUnreadPoller } from "@/components/chat/chat-unread-poller";
 import { PortalAutoSync } from "@/components/portal/portal-auto-sync";
 import { SidebarNav, type NavBadge, type NavLink } from "@/components/ui/sidebar-nav";
@@ -259,7 +258,6 @@ export function PortalShell({
       ) : null}
       {enhancementsReady ? (
         <>
-          <ChatNotificationPrompt />
           <ChatUnreadPoller
             initialUnreadCount={unreadChatCount}
             defaultHref={role === "admin" ? "/admin/chat" : "/chat"}

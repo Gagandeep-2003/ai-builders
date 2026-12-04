@@ -1,6 +1,7 @@
 import dynamic from "next/dynamic";
-import { BellRing, Mic, ShieldCheck } from "lucide-react";
+import { Mic, ShieldCheck } from "lucide-react";
 import { sendStudentChatMessageAction, markStudentChatReadAction } from "@/app/actions/chat";
+import { ChatNotificationSettings } from "@/components/chat/chat-notification-settings";
 import { ChatPanel, type ChatContextItem } from "@/components/chat/chat-panel";
 import { ChatReadMarker } from "@/components/chat/chat-read-marker";
 import { AnimatedPage } from "@/components/ui/animated";
@@ -55,7 +56,6 @@ export default async function StudentChatPage() {
           <div className="flex flex-wrap gap-2">
             {[
               { icon: ShieldCheck, label: "Private channel" },
-              { icon: BellRing, label: "Background alerts" },
               { icon: Mic, label: "Voice notes" },
             ].map((item) => (
               <span
@@ -69,6 +69,9 @@ export default async function StudentChatPage() {
           </div>
         </header>
 
+        <div className="mb-3">
+          <ChatNotificationSettings />
+        </div>
         <ChatPanel
           action={sendStudentChatMessageAction}
           messages={data.messages}
