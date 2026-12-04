@@ -40,7 +40,7 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { getAuthIdentity } from "@/lib/auth";
 import { badgeCatalog } from "@/lib/achievements";
-import { getCourseworkDetail } from "@/lib/coursework-details";
+import { getLevelOneExerciseForStoredTitle, levelOneModuleContent, levelOneSessionContent } from "@/lib/level-one-curriculum";
 import { normalizeMeetLink } from "@/lib/meet-links";
 import { measureServer } from "@/lib/performance";
 import {
@@ -231,7 +231,7 @@ function fallbackDashboardData(): DashboardData {
   const context = fallbackStudentContext();
   return {
     ...context,
-    homework: demoHomework,
+    homework: withLevelOneHomeworkAccess(context, demoHomework),
     announcements: demoAnnouncements,
     attendance: demoAttendance,
     classOccurrences: [],
@@ -368,28 +368,32 @@ function relationRows(row: DbRow, key: string) {
 }
 
 function mapModule(row: DbRow): CourseModule {
+  const orderIndex = num(row, "order_index");
+  const revised = levelOneModuleContent[orderIndex - 1];
   return {
     id: text(row, "id"),
-    title: text(row, "title"),
-    description: text(row, "description"),
-    orderIndex: num(row, "order_index"),
+    title: revised?.title ?? text(row, "title"),
+    description: revised?.description ?? text(row, "description"),
+    orderIndex,
     sessionCount: num(row, "session_count", 8),
     courseLevel: 1,
     levelOrderIndex: num(row, "order_index"),
   };
 }
 
-function mapSession(row: DbRow, globalNumber: number): CourseSession {
+function mapSession(row: DbRow, globalNumber: number, moduleOrder: number): CourseSession {
+  const sessionNumber = num(row, "session_number");
+  const revised = levelOneSessionContent[moduleOrder - 1]?.[sessionNumber - 1];
   return {
     id: text(row, "id"),
     moduleId: text(row, "module_id"),
-    title: text(row, "title"),
-    sessionNumber: num(row, "session_number"),
+    title: revised?.title ?? text(row, "title"),
+    sessionNumber,
     globalNumber,
-    focus: text(row, "focus"),
-    toolsCovered: textList(row, "tools_covered"),
-    studentOutput: text(row, "student_output"),
-    description: text(row, "description"),
+    focus: revised?.focus ?? text(row, "focus"),
+    toolsCovered: revised?.toolsCovered ?? textList(row, "tools_covered"),
+    studentOutput: revised?.studentOutput ?? text(row, "student_output"),
+    description: revised?.description ?? text(row, "description"),
     date: text(row, "session_date"),
     courseLevel: 1,
     moduleNumber: Math.ceil(globalNumber / 8),
@@ -417,7 +421,7 @@ function mapLegacyLevelOneSessions(rows: DbRow[]) {
     }))
     .filter(({ moduleOrder }) => isLegacyLevelOneModuleOrder(moduleOrder))
     .sort((a, b) => a.moduleOrder - b.moduleOrder || a.sessionNumber - b.sessionNumber)
-    .map(({ row }, index) => mapSession(row, index + 1));
+    .map(({ row, moduleOrder }, index) => mapSession(row, index + 1, moduleOrder));
 }
 
 function mapBatchClassSlot(row: DbRow, batchId: string): BatchClassSlot {
@@ -623,25 +627,24 @@ function mapHomework(row: DbRow, currentStudentId?: string): HomeworkItem {
       : undefined;
   const rowTitle = text(row, "title");
   const rowKind = text(row, "kind", "home_task") as HomeworkKind;
-  const courseworkDetail = getCourseworkDetail({
-    contentUrl: text(row, "content_url"),
-    title: rowTitle,
-    kind: rowKind,
-  });
+  const moduleOrder = session ? num(relation(session, "modules") ?? {}, "order_index") : 0;
+  const sessionNumber = session ? num(session, "session_number") : 0;
+  const revisedSession = levelOneSessionContent[moduleOrder - 1]?.[sessionNumber - 1];
+  const exercise = getLevelOneExerciseForStoredTitle(moduleOrder, sessionNumber, rowKind, rowTitle);
 
   return {
     id: text(row, "id"),
     sessionId: text(row, "session_id"),
     batchId: text(row, "batch_id"),
     assignedStudentId: text(row, "assigned_student_id") || undefined,
-    title: courseworkDetail?.title ?? rowTitle,
-    description: courseworkDetail?.description ?? text(row, "description"),
-    details: courseworkDetail,
+    title: exercise?.title ?? rowTitle,
+    description: exercise?.description ?? text(row, "description"),
+    details: exercise?.details,
     kind: rowKind,
     contentUrl: text(row, "content_url"),
     dueDate: text(row, "due_date"),
     createdAt: text(row, "created_at"),
-    sessionName: session ? text(session, "title", "Session") : "Session",
+    sessionName: revisedSession?.title ?? (session ? text(session, "title", "Session") : "Session"),
     moduleId: session ? text(session, "module_id", "m1") : "m1",
     status: (submission ? text(submission, "status", "pending") : "pending") as SubmissionStatus,
     notes: submission ? text(submission, "notes") || undefined : undefined,
@@ -905,7 +908,7 @@ export async function getCurriculum(batch = demoBatch): Promise<{
 const studentSelect =
   "id, user_id, full_name, parent_name, parent_email, country, time_zone, batch_id, enrolled_at, profiles(email, last_seen_at), batches(id, name, days, time_slot, time_zone, start_date, start_time, end_time, meet_link, module_id, batch_class_slots(id, label, day_of_week, start_time, end_time, meet_link, sort_order))";
 const homeworkSelect =
-  "id, session_id, batch_id, assigned_student_id, title, description, kind, content_url, due_date, created_at, sessions(title, module_id), submissions(student_id, status, notes, started_at, submitted_at, reviewed_at, reviewed_by, mentor_feedback)";
+  "id, session_id, batch_id, assigned_student_id, title, description, kind, content_url, due_date, created_at, sessions(title, session_number, module_id, modules(order_index)), submissions(student_id, status, notes, started_at, submitted_at, reviewed_at, reviewed_by, mentor_feedback)";
 const shellHomeworkSelect =
   "id, session_id, batch_id, assigned_student_id, submissions(student_id, status)";
 const rescheduleSelect =
@@ -1321,6 +1324,14 @@ function emptyStudentData(context: StudentContextData): DashboardData {
   };
 }
 
+function hideStudentHomeworkDocuments(item: HomeworkItem): HomeworkItem {
+  return {
+    ...item,
+    contentUrl: "",
+    details: item.details ? { ...item.details, folderUrl: undefined } : undefined,
+  };
+}
+
 function withLevelOneHomeworkAccess(
   context: StudentContextData,
   homework: HomeworkItem[],
@@ -1339,7 +1350,7 @@ function withLevelOneHomeworkAccess(
             ? "locked" as const
             : "available" as const;
       return {
-        ...item,
+        ...hideStudentHomeworkDocuments(item),
         courseLevel: 1 as const,
         moduleNumber: session?.moduleNumber ?? item.moduleNumber,
         accessState,
@@ -1359,7 +1370,7 @@ async function getLevelTwoHomeworkForContext(
     sessions: levelTwo.sessions,
     submissions,
     studentId: context.student.id,
-  });
+  }).map(hideStudentHomeworkDocuments);
 }
 
 async function getStudentDashboardDataImpl(): Promise<DashboardData> {
@@ -1440,7 +1451,7 @@ async function getStudentHomeworkDataImpl() {
   const context = await getStudentContextData();
   const data = emptyStudentData(context);
   const supabase = await createServerSupabaseClient();
-  if (!supabase) return { ...data, homework: demoHomework };
+  if (!supabase) return { ...data, homework: withLevelOneHomeworkAccess(context, demoHomework) };
   const { data: rows } = await supabase
     .from("homework")
     .select(homeworkSelect)
@@ -1465,7 +1476,7 @@ async function getStudentHomeworkDetailDataImpl(homeworkId: string): Promise<Stu
       .find((item) => item.id === homeworkId);
     return homework ? { ...context, homework } : { ...context };
   }
-  const fallbackHomework = demoHomework.find((item) => item.id === homeworkId);
+  const fallbackHomework = withLevelOneHomeworkAccess(context, demoHomework).find((item) => item.id === homeworkId);
   const supabase = await createServerSupabaseClient();
   if (!supabase) return { ...context, homework: fallbackHomework };
 

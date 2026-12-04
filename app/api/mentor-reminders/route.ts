@@ -7,6 +7,7 @@ import type {
   StudentProfile,
 } from "@/lib/course-data";
 import { normalizeMeetLink } from "@/lib/meet-links";
+import { levelOneSessionContent } from "@/lib/level-one-curriculum";
 import { createServiceRoleSupabaseClient } from "@/lib/supabase/server";
 import { ADMIN_TIME_ZONE, formatInTimeZone } from "@/lib/time";
 
@@ -263,7 +264,7 @@ async function runMentorReminders(request: Request) {
         class_time_ist: "Friday, June 19, 2026, 9:30 PM - 10:30 PM IST",
         module_number: "1",
         session_number: "1",
-        session_name: "Welcome to the AI Era",
+        session_name: levelOneSessionContent[0][0].title,
         class_type: "Reminder test",
         meet_link: "https://meet.google.com/test-link",
       });
@@ -447,7 +448,7 @@ async function runMentorReminders(request: Request) {
     .map((session, index) => ({
       id: session.id,
       moduleId: session.module_id,
-      title: session.title,
+      title: levelOneSessionContent[moduleOrder(session) - 1]?.[session.session_number - 1]?.title ?? session.title,
       sessionNumber: session.session_number,
       globalNumber: index + 1,
       focus: session.focus,
