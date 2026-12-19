@@ -8,7 +8,7 @@ import { ToolLinkChip } from "@/components/ui/tool-link-chip";
 import { ToolAccessHint } from "@/components/ui/tool-access-hint";
 import { PendingLink } from "@/components/ui/pending-link";
 import { getStudentHomeworkDetailData } from "@/lib/data";
-import { formatDuration, formatHomeworkKind, isTrustedTaskDuration } from "@/lib/homework-utils";
+import { formatDuration, formatHomeworkKind, getGoogleDocEmbedUrl, isTrustedTaskDuration } from "@/lib/homework-utils";
 import { formatDate } from "@/lib/utils";
 import { getSessionAccessBoundary, isSessionUnlocked } from "@/lib/content-access";
 
@@ -78,6 +78,7 @@ export default async function HomeworkDetailPage({
 
   if (!homework) notFound();
 
+  const embedUrl = getGoogleDocEmbedUrl(homework.contentUrl);
   const homeworkCurriculum = data.curricula.find((curriculum) => curriculum.level === (homework.courseLevel ?? 1));
   const curriculumSessions = homeworkCurriculum?.sessions ?? data.sessions;
   const homeworkSession = curriculumSessions.find((session) => session.id === homework.sessionId);
@@ -97,9 +98,9 @@ export default async function HomeworkDetailPage({
     tools: [] as string[],
     aiType: "Coursework",
     mission: homework.description,
-    scenario: "Use the task brief to complete the activity, then submit proof from inside the portal.",
+    scenario: "Use the task brief and attached document to complete the activity, then submit proof from inside the portal.",
     instructions: [
-      "Read the task brief above before starting.",
+      "Read the task brief and open the attached document if one is available.",
       "Complete the work using the recommended AI tool or your class instructions.",
       "Review your output against the deliverables and checklist.",
       "Submit the activity with screen proof, camera proof, text evidence, or a small attachment.",
@@ -181,6 +182,16 @@ export default async function HomeworkDetailPage({
               </div>
             ) : taskDetails.tools.length > 0 ? (
               <ToolAccessHint className="mt-4" />
+            ) : null}
+            {homework.contentUrl ? (
+              <a
+                href={homework.contentUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-3 inline-block text-sm text-accent underline-offset-4 hover:underline"
+              >
+                Open document in new tab
+              </a>
             ) : null}
           </div>
         </div>
@@ -277,15 +288,27 @@ export default async function HomeworkDetailPage({
           </div>
         </section>
 
-      {!readOnly ? (
+      {readOnly ? (
+        homework.contentUrl ? (
+          <section className="premium-card overflow-hidden rounded-xl">
+            <iframe
+              src={embedUrl}
+              title={`${homework.title} document preview`}
+              className="h-[70vh] min-h-[560px] w-full border-0 bg-white"
+            />
+          </section>
+        ) : null
+      ) : (
         <HomeworkDocumentViewer
           homeworkId={homework.id}
           sessionId={homework.sessionId}
+          src={homework.contentUrl ? embedUrl : ""}
+          title={homework.title}
           initialStartedAt={homework.startedAt}
           initialTimeSpentSeconds={homework.timeSpentSeconds}
           completed={isCompleted}
         />
-      ) : null}
+      )}
     </AnimatedPage>
   );
 }
